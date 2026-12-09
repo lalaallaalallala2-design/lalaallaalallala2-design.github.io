@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>VALORANT — Полная оптимизация FPS и Input Lag</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tektur:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #0f1923;
+  --surface: #16222f;
+  --inset: #0a1118;
+  --border: #263647;
+  --border-hi: #3a4f66;
+  --ink: #ece8e1;
+  --muted: #98a8b8;
+  --dim: #67798b;
+  --red: #ff4655;
+  --red-soft: rgba(255, 70, 85, 0.14);
+  --red-border: rgba(255, 70, 85, 0.45);
+  --teal: #3fd2c7;
+  --teal-soft: rgba(63, 210, 199, 0.13);
+  --ok: #3ec982;
+  --ok-soft: rgba(62, 201, 130, 0.14);
+  --gold: #f0b24a;
+  --font-d: 'Tektur', 'Segoe UI', system-ui, sans-serif;
+  --font-b: 'Golos Text', 'Segoe UI', system-ui, sans-serif;
+  --font-m: 'JetBrains Mono', Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); font-family: var(--font-b); font-size: 16px; line-height: 1.55; }
+body {
+  margin: 0; min-height: 100vh;
+  background: radial-gradient(840px 380px at 88% -8%, rgba(255,70,85,0.11), transparent 60%),
+              radial-gradient(640px 340px at 10% 10%, rgba(63,210,199,0.06), transparent 60%), var(--bg);
+}
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
+.hero {
+  border-bottom: 1px solid var(--border); padding: 34px 0 28px;
+  background-image: linear-gradient(to right, rgba(255,255,255,0.022) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(255,255,255,0.022) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.tag {
+  display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 3px;
+  background: var(--red-soft); border: 1px solid var(--red-border); color: var(--red);
+  font-size: 13px; font-weight: 600; margin-bottom: 12px;
+}
+h1 { margin: 0 0 10px; font-family: var(--font-d); font-size: clamp(25px, 3.6vw, 39px); line-height: 1.14; max-width: 24ch; }
+.lead { margin: 0; color: var(--muted); max-width: 64ch; }
+main { padding: 28px 0 54px; display: flex; flex-direction: column; gap: 22px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 22px 24px; }
+h2 { margin: 0 0 14px; font-family: var(--font-d); font-size: 20px; }
+h3 { margin: 0 0 8px; font-family: var(--font-d); font-size: 16.5px; color: var(--red); }
+p { margin: 0 0 12px; color: var(--muted); }
+p:last-child { margin-bottom: 0; }
+strong { color: var(--ink); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+.card { background: var(--inset); border: 1px solid var(--border); border-radius: 5px; padding: 15px 16px; }
+.btn {
+  appearance: none; border: 1px solid var(--border-hi); background: #1e2d3e; color: var(--ink);
+  padding: 8px 14px; border-radius: 4px; font-family: var(--font-b); font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--red-border); }
+.btn-p { background: var(--red); border-color: var(--red); color: #fff; }
+.btn.ok { background: var(--ok-soft); border-color: rgba(62,201,130,0.5); color: var(--ok); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.tab {
+  appearance: none; background: transparent; border: 0; border-bottom: 2px solid transparent;
+  padding: 8px 13px; color: var(--muted); font-family: var(--font-b); font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: -1px;
+}
+.tab[aria-selected="true"], .tab.active { color: var(--red); border-bottom-color: var(--red); }
+.chip {
+  appearance: none; background: var(--inset); border: 1px solid var(--border); color: var(--muted);
+  padding: 7px 12px; border-radius: 4px; font-family: var(--font-b); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.chip[aria-pressed="true"], .chip.active { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; padding: 9px 10px; font-size: 12.5px; color: var(--dim); border-bottom: 1px solid var(--border); }
+td { padding: 10px; border-bottom: 1px solid rgba(38,54,71,0.65); color: var(--muted); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 12.5px; font-weight: 600; background: var(--inset); border: 1px solid var(--border-hi); color: var(--ink); }
+.pill.hi { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+.pill.ok { background: var(--ok-soft); border-color: rgba(62,201,130,0.45); color: var(--ok); }
+.code {
+  background: var(--inset); border: 1px solid var(--border); border-radius: 5px; padding: 12px 14px;
+  font-family: var(--font-m); font-size: 13px; color: #f4d3a1; overflow-x: auto; white-space: pre-wrap; word-break: break-all;
+}
+.check-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; background: var(--inset);
+  border: 1px solid var(--border); border-radius: 4px; cursor: pointer; margin-bottom: 8px; font-size: 14px; color: var(--muted);
+}
+.check-item input { accent-color: var(--red); width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; }
+.check-item:has(input:checked) { border-color: rgba(62,201,130,0.45); }
+.metric { background: var(--inset); border: 1px solid var(--border); border-radius: 5px; padding: 13px 15px; }
+.metric span { display: block; font-size: 12.5px; color: var(--dim); }
+.metric strong { font-family: var(--font-d); font-size: 23px; color: var(--red); }
+input[type="number"], select {
+  background: var(--inset); border: 1px solid var(--border-hi); border-radius: 4px;
+  color: var(--ink); padding: 9px 11px; font-family: var(--font-m); font-size: 14px; width: 100%;
+}
+input[type="range"] { width: 100%; accent-color: var(--red); }
+footer { border-top: 1px solid var(--border); padding: 20px 0 34px; color: var(--dim); font-size: 13.5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .wrap { padding: 0 15px; } .panel { padding: 18px 15px; } }
+</style>
+</head>
+<body>
+  <header class="hero"><div class="wrap">
+    <div class="tag">VALORANT · Оптимизация FPS</div>
+    <h1>Максимальный FPS и минимальный Input Lag в VALORANT</h1>
+    <p class="lead">Пошаговая настройка графики Valorant, NVIDIA Reflex, Windows 10/11 и мыши с переключением под ваш ПК и трекером выполнения.</p>
+  </div></header>
+  <main class="wrap">
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <h2 style="margin:0;">1. Настройки графики в VALORANT</h2>
+        <div style="display:flex;gap:8px;">
+          <button class="chip active" data-p="low">Слабый ПК (Max FPS)</button>
+          <button class="chip" data-p="bal">Средний / Мощный ПК</button>
+        </div>
+      </div>
+      <table><thead><tr><th>Параметр</th><th>Значение</th><th>Почему именно так</th></tr></thead><tbody id="vTbl"></tbody></table>
+    </section>
+
+    <section class="panel">
+      <h2>2. Видеокарта, Windows и мышь</h2>
+      <div class="tabs">
+        <button class="tab active" data-t="win">Windows и мышь</button>
+        <button class="tab" data-t="nv">NVIDIA</button>
+        <button class="tab" data-t="amd">AMD Radeon</button>
+      </div>
+      <div class="tp" data-p="win">
+        <div class="card" style="margin-bottom:10px;"><strong>Буфер прямого ввода (Raw Input Buffer) в Valorant: ВКЛ.</strong> Обрабатывает 1000–8000 Гц мыши без задержки Windows и рывков FPS при резком движении.</div>
+        <div class="card" style="margin-bottom:10px;"><strong>Акселерация мыши Windows: ВЫКЛ.</strong> Панель управления → Мышь → Параметры указателя → снять «Повышенная точность указателя», скорость 6/11.</div>
+        <div class="card" style="margin-bottom:10px;"><strong>Полноэкранная оптимизация:</strong> ПКМ по <code>VALORANT-Win64-Shipping.exe</code> → Свойства → Совместимость → «Отключить оптимизацию во весь экран».</div>
+        <div class="card"><strong>Xbox Game Bar и оверлеи:</strong> выключите Xbox Game Bar, оверлей Discord и запись клипов в фоне; «Игровой режим Windows» оставьте ВКЛ.</div>
+      </div>
+      <div class="tp" data-p="nv" hidden>
+        <div class="card" style="margin-bottom:10px;"><strong>NVIDIA Reflex в самой игре:</strong> Включено + Ускорение (лучший вариант для CPU-зависимого Valorant).</div>
+        <div class="card" style="margin-bottom:10px;"><strong>Режим управления электропитанием:</strong> Максимальная производительность (в Панели NVIDIA → Программные настройки → Valorant).</div>
+        <div class="card" style="margin-bottom:10px;"><strong>Фильтрация текстур — качество:</strong> Высокая производительность. <strong>Вертикальный синхроимпульс:</strong> Выкл.</div>
+        <div class="card"><strong>Режим низкой задержки в драйвере:</strong> Выкл (чтобы не конфликтовал с внутриигровым Reflex).</div>
+      </div>
+      <div class="tp" data-p="amd" hidden>
+        <div class="card" style="margin-bottom:10px;"><strong>Radeon Anti-Lag:</strong> Включено (убирает задержку очереди кадров).</div>
+        <div class="card" style="margin-bottom:10px;"><strong>Radeon Chill / Radeon Boost / Enhanced Sync:</strong> Выключено (ломают стабильный фреймтайм).</div>
+        <div class="card"><strong>Качество фильтрации текстур:</strong> Производительность. <strong>Оптимизация формата поверхности:</strong> Включено.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>3. Чеклист перед запуском матча (<span id="chkStat">0 / 5</span>)</h2>
+      <label class="check-item"><input type="checkbox" class="ck" /><div><strong>Выставлен режим «На весь экран»</strong> и максимальная герцовка монитора (144/240/360 Гц).</div></label>
+      <label class="check-item"><input type="checkbox" class="ck" /><div><strong>Включён Многопоточный рендеринг</strong> (Multithreaded Rendering) — даёт +30–60% FPS.</div></label>
+      <label class="check-item"><input type="checkbox" class="ck" /><div><strong>Включён Raw Input Buffer</strong> в разделе Основные → Мышь.</div></label>
+      <label class="check-item"><input type="checkbox" class="ck" /><div><strong>Отключены оверлеи и запись повторов</strong> (Discord / GeForce Experience / Overwolf).</div></label>
+      <label class="check-item"><input type="checkbox" class="ck" /><div><strong>Ограничение FPS в меню 120</strong>, а в матче — «Без ограничений» (или x2 от Гц монитора для тишины).</div></label>
+    </section>
+    </main>
+  <footer class="wrap">
+    <span>Спасибо за покупку! Если возникнут вопросы — напишите в чат заказа на FunPay.</span>
+    <span>Не забудьте подтвердить заказ после проверки.</span>
+  </footer>
+  <script>
+    const rows = [
+      ['Режим отображения','На весь экран','На весь экран','Убирает дополнительный Input Lag от окна Windows.'],
+      ['Многопоточный рендеринг','Вкл','Вкл','Главный буст FPS — задействует все ядра CPU.'],
+      ['Качество материалов / текстур / деталей','Низкое','Низкое / Среднее','Меньше визуального шума, легче замечать головы врагов.'],
+      ['Качество интерфейса','Низкое','Среднее','Почти не влияет на вид, экономит ресурсы в смоках.'],
+      ['Виньетка / V-Sync','Выкл','Выкл','V-Sync добавляет сильную задержку ввода.'],
+      ['Сглаживание','Нет','MSAA 2x','MSAA 2x убирает рябь на дальних пикселях при минимальной потере FPS.'],
+      ['Анизотропная фильтрация','1x','4x','На 4x текстуры стен чётче без заметного падения кадров.'],
+      ['Повысить чёткость / Экспериментальная резкость','Выкл','Выкл','Вызывают лишнюю нагрузку GPU и микрофризы в файтах.'],
+      ['Свечение (Bloom) / Искажение / Тени от первого лица','Выкл','Выкл','Убирает лишние блики от абилок и дымов.'],
+      ['NVIDIA Reflex (Низкая задержка)','Вкл + Ускорение','Вкл + Ускорение','Минимальный Input Lag даже при 99% загрузке карты.']
+    ];
+    let p = 'low';
+    function render(){
+      document.getElementById('vTbl').innerHTML = rows.map(r => `<tr><td><strong>${r[0]}</strong></td><td><span class="pill hi">${p==='low'?r[1]:r[2]}</span></td><td>${r[3]}</td></tr>`).join('');
+    }
+    document.querySelectorAll('[data-p].chip').forEach(b=>b.onclick=()=>{p=b.dataset.p;document.querySelectorAll('[data-p].chip').forEach(x=>x.classList.toggle('active',x===b));render();});
+    document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));document.querySelectorAll('.tp').forEach(x=>x.hidden=x.dataset.p!==t.dataset.t);});
+    const cks = [...document.querySelectorAll('.ck')];
+    cks.forEach(c=>c.onchange=()=>{document.getElementById('chkStat').textContent=`${cks.filter(x=>x.checked).length} / ${cks.length}`;});
+    render();
+    </script>
+</body>
+</html>
