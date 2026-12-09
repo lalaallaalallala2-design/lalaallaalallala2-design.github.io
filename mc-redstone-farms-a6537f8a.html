@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><meta name="robots" content="noindex, nofollow"/><title>Minecraft — Справочник ферм и редстоуна</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tektur:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #101511; --surface: #171f19; --inset: #0b0f0c;
+  --border: #27362b; --border-hi: #3b5241;
+  --ink: #eef4ef; --muted: #9cb0a1; --dim: #697d6e;
+  --em: #3ec46d; --em-soft: rgba(62,196,109,0.14); --em-bd: rgba(62,196,109,0.45);
+  --gold: #e8b84b; --red: #e05246;
+  --font-d: 'Tektur','Segoe UI',system-ui,sans-serif;
+  --font-b: 'Golos Text','Segoe UI',system-ui,sans-serif;
+  --font-m: 'JetBrains Mono',Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:16px;line-height:1.55;}
+body{margin:0;min-height:100vh;background:radial-gradient(820px 360px at 86% -8%,rgba(62,196,109,0.11),transparent 60%),var(--bg);}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px;}
+.hero{border-bottom:1px solid var(--border);padding:34px 0 28px;}
+.tag{display:inline-flex;padding:4px 10px;border-radius:3px;background:var(--em-soft);border:1px solid var(--em-bd);color:var(--em);font-size:13px;font-weight:600;margin-bottom:12px;}
+h1{margin:0 0 10px;font-family:var(--font-d);font-size:clamp(25px,3.6vw,39px);line-height:1.14;max-width:24ch;}
+.lead{margin:0;color:var(--muted);max-width:64ch;}
+main{padding:28px 0 54px;display:flex;flex-direction:column;gap:22px;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:22px 24px;}
+h2{margin:0 0 14px;font-family:var(--font-d);font-size:20px;}
+h3{margin:0 0 8px;font-family:var(--font-d);font-size:16.5px;color:var(--em);}
+p{margin:0 0 12px;color:var(--muted);} p:last-child{margin-bottom:0;} strong{color:var(--ink);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+.card{background:var(--inset);border:1px solid var(--border);border-radius:5px;padding:15px 16px;}
+.btn{appearance:none;border:1px solid var(--border-hi);background:#202d23;color:var(--ink);padding:8px 14px;border-radius:4px;font-family:var(--font-b);font-size:13.5px;font-weight:600;cursor:pointer;}
+.btn-p{background:var(--em);border-color:var(--em);color:#0b0f0c;}
+.btn.ok{background:var(--em-soft);border-color:var(--em-bd);color:var(--em);}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin-bottom:16px;}
+.tab{appearance:none;background:transparent;border:0;border-bottom:2px solid transparent;padding:8px 13px;color:var(--muted);font-family:var(--font-b);font-size:14px;font-weight:600;cursor:pointer;margin-bottom:-1px;}
+.tab.active{color:var(--em);border-bottom-color:var(--em);}
+.chip{appearance:none;background:var(--inset);border:1px solid var(--border);color:var(--muted);padding:7px 12px;border-radius:4px;font-family:var(--font-b);font-size:13px;font-weight:600;cursor:pointer;}
+.chip.active{background:var(--em-soft);border-color:var(--em-bd);color:var(--em);}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th{text-align:left;padding:9px 10px;font-size:12.5px;color:var(--dim);border-bottom:1px solid var(--border);}
+td{padding:10px;border-bottom:1px solid rgba(39,54,43,0.7);color:var(--muted);vertical-align:top;}
+tr:last-child td{border-bottom:0;}
+.pill{display:inline-block;padding:2px 8px;border-radius:3px;font-size:12.5px;font-weight:600;background:var(--inset);border:1px solid var(--border-hi);color:var(--ink);}
+.pill.hi{background:var(--em-soft);border-color:var(--em-bd);color:var(--em);}
+.code{background:var(--inset);border:1px solid var(--border);border-radius:5px;padding:12px 14px;font-family:var(--font-m);font-size:13px;color:#d6f5df;overflow-x:auto;white-space:pre-wrap;word-break:break-all;}
+.metric{background:var(--inset);border:1px solid var(--border);border-radius:5px;padding:13px 15px;}
+.metric span{display:block;font-size:12.5px;color:var(--dim);}
+.metric strong{font-family:var(--font-d);font-size:22px;color:var(--em);}
+input[type="number"],select{background:var(--inset);border:1px solid var(--border-hi);border-radius:4px;color:var(--ink);padding:8px 10px;font-family:var(--font-m);font-size:14px;width:100%;}
+footer{border-top:1px solid var(--border);padding:20px 0 34px;color:var(--dim);font-size:13.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+@media(max-width:820px){.grid-2{grid-template-columns:1fr;}}
+@media(max-width:560px){.wrap{padding:0 15px;}.panel{padding:18px 15px;}}
+</style></head><body>
+<header class="hero"><div class="wrap"><div class="tag">MINECRAFT · Фермы и Редстоун</div><h1>Главные фермы выживания и база редстоуна в Minecraft</h1><p class="lead">Выберите ферму, чтобы увидеть точные условия спавна, частые ошибки и список ресурсов, плюс шпаргалку по редстоун-компонентам.</p></div></header>
+<main class="wrap"><section class="panel"><h2>1. Топ-4 фермы для любого мира</h2><div class="tabs" id="fTabs"></div><div id="fOut"></div></section>
+            <section class="panel"><h2>2. Редстоун за 2 минуты (4 главных блока)</h2><div class="grid-2">
+              <div class="card"><h3>Повторитель (Repeater)</h3><p>Продлевает сигнал на 15 блоков, задаёт задержку (1–4 тика = 0.1–0.4 сек) и пропускает сигнал строго в одну сторону.</p></div>
+              <div class="card"><h3>Компаратор (Comparator)</h3><p>Считывает заполненность сундуков/воронок/печей (основа авто-сортировщиков и авто-переплавки). В режиме вычитания (горит передний факел) вычитает боковой сигнал из заднего.</p></div>
+              <div class="card"><h3>Наблюдатель (Observer)</h3><p>Даёт короткий импульс, когда блок перед его «лицом» меняется (вырос тростник, созрела тыква, подвинулся поршень).</p></div>
+              <div class="card"><h3>Воронка (Hopper)</h3><p>Передаёт 2.5 предмета/сек. Подача редстоун-сигнала <strong>блокирует</strong> воронку (основа всех фильтров предметов).</p></div>
+            </div></section></main>
+<footer class="wrap"><span>Спасибо за покупку! По вопросам — пишите в чат заказа на FunPay.</span><span>Не забудьте подтвердить заказ после проверки.</span></footer>
+<script>const farms={
+              'Ферма железа (Java)':['Минимум 3 жителя + 3 кровати + 1 зомби с биркой (или в лодке) на расстоянии 6–8 блоков с прямой видимостью.','Все жители должны <strong>поспать хотя бы 1 секунду</strong>, прежде чем начнут призывать голема!','Площадка спавна: 16×16 от жителей, убирайте лишние пещеры внизу и стелите полублоки/листву вокруг, чтобы голем спавнился строго в воде над лавой.','Выход: ~350–400 слитков железа в час с одного модуля!'],
+              'Ферма опыта (Эндермены)':['Строится в Энде на высоте Y=1 на расстоянии 128+ блоков от главного острова (чтобы нигде больше мобы не спавнились).','Приманка: Эндермит (из жемчуга Края с биркой) в вагонетке на 3 блока выше ямы падения (43 блока падения → у Эндерменов остаётся 1 ХП!).','Выход: с 0 до 30 уровня за ~45 секунд!'],
+              'Автоферма тростника / бамбука':['Линия песка/грязи с водой → на 2-м блоке высоты ставим Поршни → на 3-м блоке Наблюдатели лицом к росткам → сзади полоса блоков и редстоун-пыли.','Сбор: вагонетка с воронкой ездит по рельсам прямо под грязью/песком и забирает весь дроп насквозь!'],
+              'Торговый зал жителей':['Ставьте жителей в ячейки 1×1 с их рабочим блоком прямо перед ними.','Для закрепления нужной книги (например Починка у библиотекаря) ставьте и ломайте Кафедру, пока не выпадет нужный торг, затем <strong>1 раз поторгуйте</strong> — профессия зафиксируется навсегда!']
+            };
+            const ft=document.getElementById('fTabs');
+            ft.innerHTML=Object.keys(farms).map((k,i)=>`<button class="tab ${i===0?'active':''}" data-k="${k}">${k}</button>`).join('');
+            function show(k){document.getElementById('fOut').innerHTML=farms[k].map(x=>`<div class="card" style="margin-bottom:8px;">${x}</div>`).join('');}
+            ft.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;ft.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));show(b.dataset.k);};
+            show('Ферма железа (Java)');</script></body></html>
