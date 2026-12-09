@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>CS2 — Оптимизация FPS, Input Lag и автонастройка конфига</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tektur:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #11151b;
+      --bg-surface: #181e27;
+      --bg-surface-alt: #1e2632;
+      --bg-inset: #0c0f14;
+      --border: #283242;
+      --border-strong: #37455a;
+      --ink-primary: #eef2f7;
+      --ink-secondary: #98a6b8;
+      --ink-muted: #6c7a8d;
+      --gold: #e5a038;
+      --gold-soft: rgba(229, 160, 56, 0.14);
+      --gold-border: rgba(229, 160, 56, 0.42);
+      --ct-blue: #4ea1f3;
+      --ct-soft: rgba(78, 161, 243, 0.12);
+      --ok: #3ec982;
+      --ok-soft: rgba(62, 201, 130, 0.14);
+      --warn: #e56b55;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --font-display: 'Tektur', 'Segoe UI', system-ui, sans-serif;
+      --font-body: 'Golos Text', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 420px at 85% -10%, rgba(229, 160, 56, 0.08), transparent 60%),
+        radial-gradient(700px 380px at 10% 10%, rgba(78, 161, 243, 0.06), transparent 60%),
+        var(--bg-canvas);
+    }
+
+    /* Subtle tactical grid texture in top band only */
+    .top-band {
+      border-bottom: 1px solid var(--border);
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header / Hero */
+    .hero {
+      padding: 44px 0 38px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 32px;
+      align-items: end;
+    }
+
+    .hero-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .game-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .game-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.12;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+      max-width: 19ch;
+    }
+
+    .hero-lead {
+      margin: 0;
+      max-width: 58ch;
+      color: var(--ink-secondary);
+      font-size: 16px;
+    }
+
+    /* Progress HUD box */
+    .hud-progress {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .hud-progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .hud-progress-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .hud-progress-count {
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: var(--gold);
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--bg-inset);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), #f3be65);
+      transition: width 220ms ease;
+    }
+
+    .hud-progress-note {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* Main two-column workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 40px;
+      padding: 36px 0 72px;
+      align-items: start;
+    }
+
+    /* Left sticky rail */
+    .sidebar {
+      position: sticky;
+      top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .nav-link:hover {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+    }
+
+    .nav-link.is-done {
+      color: var(--ok);
+    }
+
+    .nav-step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .nav-link.is-done .nav-step-num {
+      background: var(--ok-soft);
+      border-color: rgba(62, 201, 130, 0.45);
+      color: var(--ok);
+    }
+
+    .preset-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .preset-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--ink-primary);
+    }
+
+    .preset-switch {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--ink-secondary);
+      padding: 9px 11px;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 13px;
+      line-height: 1.35;
+      transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+    }
+
+    .preset-btn strong {
+      display: block;
+      color: var(--ink-primary);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .preset-btn[aria-pressed="true"] {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--ink-primary);
+    }
+
+    .preset-btn[aria-pressed="true"] strong {
+      color: var(--gold);
+    }
+
+    /* Sections */
+    .steps-column {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      min-width: 0;
+    }
+
+    .step-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 26px 28px;
+      scroll-margin-top: 24px;
+    }
+
+    .step-section.is-complete {
+      border-color: rgba(62, 201, 130, 0.35);
+    }
+
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .step-index {
+      font-family: var(--font-display);
+      font-size: 15px;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      padding: 2px 9px;
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      line-height: 1.25;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .step-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+      transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+    }
+
+    .step-check:hover {
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .step-check input {
+      accent-color: var(--ok);
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .step-section.is-complete .step-check {
+      background: var(--ok-soft);
+      border-color: rgba(62, 201, 130, 0.45);
+      color: var(--ok);
+    }
+
+    p {
+      margin: 0 0 14px;
+      max-width: 68ch;
+      color: var(--ink-secondary);
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    /* Path breadcrumb */
+    .path-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      margin: 4px 0 16px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .path-bar span {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    .path-sep {
+      color: var(--ink-muted);
+    }
+
+    /* Code / command panel */
+    .code-panel {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin: 14px 0;
+    }
+
+    .code-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 14px;
+      background: rgba(255, 255, 255, 0.025);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-filename {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-alt);
+      color: var(--ink-primary);
+      transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
+    }
+
+    .btn:hover {
+      border-color: var(--gold-border);
+      background: #252f3e;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #11151b;
+    }
+
+    .btn-primary:hover {
+      background: #f0ae4a;
+      border-color: #f0ae4a;
+    }
+
+    .btn.is-copied {
+      background: var(--ok-soft);
+      border-color: rgba(62, 201, 130, 0.5);
+      color: var(--ok);
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #dce5f0;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 3px;
+      color: #e9c47f;
+    }
+
+    pre code {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: inherit;
+    }
+
+    /* Callout notes */
+    .callout {
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--ct-blue);
+      background: var(--ct-soft);
+      font-size: 14px;
+      color: var(--ink-secondary);
+      margin-top: 14px;
+    }
+
+    .callout-warn {
+      border-left-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    /* Video settings table (CS2 Panorama style) */
+    .settings-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .settings-table th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .settings-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(40, 50, 66, 0.65);
+      vertical-align: top;
+    }
+
+    .settings-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .setting-name {
+      color: var(--ink-primary);
+      font-weight: 500;
+      width: 36%;
+    }
+
+    .setting-val {
+      width: 24%;
+    }
+
+    .val-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .val-badge.val-key {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+
+    .val-badge.val-off {
+      color: var(--ink-secondary);
+    }
+
+    .setting-why {
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+    }
+
+    /* Tabs (GPU / Windows) */
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: 9px 14px;
+      color: var(--ink-secondary);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: -1px;
+      transition: color 130ms ease, border-color 130ms ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .clean-list li {
+      padding: 11px 14px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .clean-list li strong {
+      color: var(--ink-primary);
+    }
+
+    /* Interactive Config Builder toggles */
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .module-toggle {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color 130ms ease, background-color 130ms ease;
+    }
+
+    .module-toggle:has(input:checked) {
+      border-color: var(--gold-border);
+      background: rgba(229, 160, 56, 0.06);
+    }
+
+    .module-toggle input {
+      accent-color: var(--gold);
+      margin-top: 3px;
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .module-toggle-text strong {
+      display: block;
+      font-size: 13.5px;
+      line-height: 1.3;
+      margin-bottom: 2px;
+    }
+
+    .module-toggle-text span {
+      display: block;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+
+    /* Launch options pills */
+    .flag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .flag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .flag-chip:has(input:checked) {
+      border-color: var(--gold-border);
+      color: var(--ink-primary);
+    }
+
+    .flag-chip input {
+      accent-color: var(--gold);
+      margin: 0;
+    }
+
+    /* Troubleshooting accordion */
+    details {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-top: 10px;
+    }
+
+    summary {
+      padding: 12px 14px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      color: var(--gold);
+      font-size: 16px;
+    }
+
+    details[open] summary::after {
+      content: "−";
+    }
+
+    .details-body {
+      padding: 0 14px 14px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+      border-top: 1px solid rgba(40, 50, 66, 0.6);
+      padding-top: 12px;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 40px;
+      color: var(--ink-muted);
+      font-size: 13.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Keyboard focus */
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 32px 0 28px;
+        gap: 20px;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 24px 0 56px;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .nav-list {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+
+      .nav-link {
+        white-space: nowrap;
+      }
+
+      .preset-switch {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .step-section {
+        padding: 20px 18px;
+      }
+
+      .step-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .preset-switch {
+        grid-template-columns: 1fr;
+      }
+
+      .settings-table thead {
+        display: none;
+      }
+
+      .settings-table, .settings-table tbody, .settings-table tr, .settings-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .settings-table tr {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .settings-table td {
+        padding: 3px 0;
+        border: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-band">
+    <div class="container">
+      <header class="hero">
+        <div>
+          <div class="hero-meta">
+            <span class="game-pill">Counter-Strike 2</span>
+            <span>Актуально для Source 2</span>
+          </div>
+          <h1>Максимальный FPS и минимум Input Lag в CS2</h1>
+          <p class="hero-lead">
+            Пошаговая настройка игры, Windows и видеокарты плюс конструктор готового <code>autoexec.cfg</code>, который можно скачать одной кнопкой. Отмечайте шаги по мере выполнения.
+          </p>
+        </div>
+
+        <aside class="hud-progress" aria-live="polite">
+          <div class="hud-progress-head">
+            <span class="hud-progress-title">Прогресс настройки</span>
+            <span class="hud-progress-count" id="progressCount">0 / 5</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <p class="hud-progress-note" id="progressNote">
+            Выберите пресет вашего ПК слева и пройдите шаги сверху вниз — это займёт 5–7 минут.
+          </p>
+        </aside>
+      </header>
+    </div>
+  </div>
+
+  <main class="container workspace">
+    <aside class="sidebar">
+      <nav aria-label="Разделы руководства">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#step-1" data-nav="1"><span class="nav-step-num">1</span>Параметры запуска</a></li>
+          <li><a class="nav-link" href="#step-2" data-nav="2"><span class="nav-step-num">2</span>Графика CS2</a></li>
+          <li><a class="nav-link" href="#step-3" data-nav="3"><span class="nav-step-num">3</span>Видеокарта и Windows</a></li>
+          <li><a class="nav-link" href="#step-4" data-nav="4"><span class="nav-step-num">4</span>Конструктор autoexec</a></li>
+          <li><a class="nav-link" href="#step-5" data-nav="5"><span class="nav-step-num">5</span>Проверка в игре</a></li>
+        </ul>
+      </nav>
+
+      <div class="preset-box">
+        <span class="preset-label">Профиль вашего ПК</span>
+        <div class="preset-switch" role="group" aria-label="Выбор профиля ПК">
+          <button type="button" class="preset-btn" data-preset="balanced" aria-pressed="true">
+            <strong>Баланс и видимость</strong>
+            Средний / мощный ПК. Высокий FPS без потери теней и чёткости.
+          </button>
+          <button type="button" class="preset-btn" data-preset="maxfps" aria-pressed="false">
+            <strong>Максимум FPS</strong>
+            Слабый ПК / ноутбук. Снимаем всю лишнюю нагрузку с GPU.
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="steps-column">
+      <!-- STEP 1 -->
+      <section class="step-section" id="step-1" data-step="1">
+        <div class="step-header">
+          <div class="step-title-group">
+            <span class="step-index">Шаг 1</span>
+            <h2>Параметры запуска в Steam</h2>
+          </div>
+          <label class="step-check">
+            <input type="checkbox" data-check="1" />
+            Выполнено
+          </label>
+        </div>
+
+        <p>
+          Откройте свойства CS2 и вставьте строку в поле «Параметры запуска». Старые флаги из CS:GO вроде <code>-tickrate 128</code> или <code>-d3d9ex</code> в Source 2 не работают — здесь оставлены только рабочие команды.
+        </p>
+
+        <div class="path-bar" aria-label="Путь в Steam">
+          <span>Steam</span><span class="path-sep">/</span>
+          <span>Библиотека</span><span class="path-sep">/</span>
+          <span>ПКМ по Counter-Strike 2</span><span class="path-sep">/</span>
+          <span>Свойства</span><span class="path-sep">/</span>
+          <span>Общие</span>
+        </div>
+
+        <div class="flag-row" id="launchFlags">
+          <label class="flag-chip"><input type="checkbox" value="+exec autoexec.cfg" checked /> <code>+exec autoexec.cfg</code> автозапуск конфига</label>
+          <label class="flag-chip"><input type="checkbox" value="-console" checked /> <code>-console</code> консоль при старте</label>
+          <label class="flag-chip"><input type="checkbox" value="-high" /> <code>-high</code> высокий приоритет (только если даёт прирост)</label>
+          <label class="flag-chip"><input type="checkbox" value="-vulkan" /> <code>-vulkan</code> рендер Vulkan (для старых AMD/Linux)</label>
+        </div>
+
+        <div class="code-panel">
+          <div class="code-toolbar">
+            <span class="code-filename">Параметры запуска Steam</span>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-primary" id="copyLaunchBtn">Скопировать строку</button>
+            </div>
+          </div>
+          <pre><code id="launchOutput">+exec autoexec.cfg -console</code></pre>
+        </div>
+
+        <div class="callout callout-warn">
+          Не добавляйте старые команды из CS:GO (<code>-tickrate 128</code>, <code>-threads</code>, <code>-nojoy</code>) — в Source 2 они бесполезны, а <code>-high</code> на части систем вызывает микрофризы и рассинхрон звука, поэтому по умолчанию он выключен.
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="step-section" id="step-2" data-step="2">
+        <div class="step-header">
+          <div class="step-title-group">
+            <span class="step-index">Шаг 2</span>
+            <h2>Настройки графики внутри CS2</h2>
+          </div>
+          <label class="step-check">
+            <input type="checkbox" data-check="2" />
+            Выполнено
+          </label>
+        </div>
+
+        <p>
+          Таблица автоматически подстраивается под выбранный профиль ПК (<strong id="activePresetName">Баланс и видимость</strong>). Главный принцип CS2 — убрать тяжёлые эффекты, но сохранить видимость теней и силуэтов врагов.
+        </p>
+
+        <table class="settings-table">
+          <thead>
+            <tr>
+              <th>Параметр в CS2</th>
+              <th>Значение</th>
+              <th>Зачем это нужно</th>
+            </tr>
+          </thead>
+          <tbody id="videoTableBody"></tbody>
+        </table>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="step-section" id="step-3" data-step="3">
+        <div class="step-header">
+          <div class="step-title-group">
+            <span class="step-index">Шаг 3</span>
+            <h2>Видеокарта, Windows и мышь</h2>
+          </div>
+          <label class="step-check">
+            <input type="checkbox" data-check="3" />
+            Выполнено
+          </label>
+        </div>
+
+        <p>
+          Выберите вашу видеокарту и отдельно проверьте настройки мыши в Windows — они напрямую влияют на стабильность аима и задержку кадра.
+        </p>
+
+        <div class="tabs-bar" role="tablist" aria-label="Настройки системы">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="windows">Windows и мышь</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="nvidia">NVIDIA</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="amd">AMD Radeon</button>
+        </div>
+
+        <div class="tab-panel" data-panel="windows">
+          <ul class="clean-list">
+            <li><strong>Акселерация мыши — выкл:</strong> Панель управления → Мышь → Параметры указателя → снимите галочку «Включить повышенную точность указателя», скорость оставьте на делении <code>6/11</code>.</li>
+            <li><strong>Xbox Game Bar — выкл:</strong> Параметры Windows → Игры → Xbox Game Bar отключите. «Игровой режим» (Game Mode), наоборот, оставьте включённым.</li>
+            <li><strong>Оверлеи на фоне:</strong> отключите оверлей Discord и запись повторов в браузере/GeForce Experience — они часто дают просадки 1% low FPS в смоках.</li>
+            <li><strong>Электропитание:</strong> Панель управления → Электропитание → схема «Высокая производительность». На ноутбуке играйте только от сети.</li>
+          </ul>
+        </div>
+
+        <div class="tab-panel" data-panel="nvidia" hidden>
+          <ul class="clean-list">
+            <li><strong>Панель управления NVIDIA → Управление параметрами 3D → Программные настройки → Counter-Strike 2 (cs2.exe):</strong></li>
+            <li><strong>Режим управления электропитанием:</strong> Предпочтителен режим максимальной производительности.</li>
+            <li><strong>Фильтрация текстур — качество:</strong> Высокая производительность.</li>
+            <li><strong>Режим низкой задержки:</strong> Выкл (если в самой CS2 уже включён <strong>NVIDIA Reflex</strong> — двойное ограничение не нужно).</li>
+            <li><strong>Вертикальный синхроимпульс:</strong> Выкл. <strong>Размер кэша шейдеров:</strong> 10 ГБ или Без ограничений.</li>
+          </ul>
+        </div>
+
+        <div class="tab-panel" data-panel="amd" hidden>
+          <ul class="clean-list">
+            <li><strong>AMD Software: Adrenalin Edition → Игры → Counter-Strike 2:</strong></li>
+            <li><strong>Radeon Anti-Lag:</strong> Включено (снижает задержку ввода).</li>
+            <li><strong>Radeon Chill / Radeon Boost / Enhanced Sync:</strong> Выключено (могут ломать стабильный фреймтайм и разрешение в движении).</li>
+            <li><strong>Качество фильтрации текстур:</strong> Производительность.</li>
+            <li><strong>Оптимизация формата поверхности:</strong> Включено. <strong>Тесселяция:</strong> Переопределить → Выкл.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="step-section" id="step-4" data-step="4">
+        <div class="step-header">
+          <div class="step-title-group">
+            <span class="step-index">Шаг 4</span>
+            <h2>Конструктор готового autoexec.cfg</h2>
+          </div>
+          <label class="step-check">
+            <input type="checkbox" data-check="4" />
+            Выполнено
+          </label>
+        </div>
+
+        <p>
+          Отметьте нужные модули — конфиг соберётся автоматически. Затем нажмите <strong>Скачать autoexec.cfg</strong> и перенесите файл в папку конфигурации игры (без возни с Блокнотом и расширением <code>.txt</code>).
+        </p>
+
+        <div class="path-bar" aria-label="Путь для сохранения конфига">
+          <span>...\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg\</span>
+        </div>
+
+        <div class="toggle-grid" id="cfgModules">
+          <label class="module-toggle">
+            <input type="checkbox" data-mod="jump" checked />
+            <span class="module-toggle-text">
+              <strong>Прыжок на колёсико</strong>
+              <span>Прокрутка вниз + Пробел для бхопа и стабильных прыжков</span>
+            </span>
+          </label>
+
+          <label class="module-toggle">
+            <input type="checkbox" data-mod="radar" checked />
+            <span class="module-toggle-text">
+              <strong>Радар на всю карту</strong>
+              <span>Видно всех союзников и засвеченных врагов без зума</span>
+            </span>
+          </label>
+
+          <label class="module-toggle">
+            <input type="checkbox" data-mod="dropc4" checked />
+            <span class="module-toggle-text">
+              <strong>Быстрый сброс бомбы (X)</strong>
+              <span>Сбрасывает C4 одной кнопкой (если бомбы нет — оружие не выкинет)</span>
+            </span>
+          </label>
+
+          <label class="module-toggle">
+            <input type="checkbox" data-mod="sound" checked />
+            <span class="module-toggle-text">
+              <strong>Звук в свёрнутом окне</strong>
+              <span>Слышно принятие матча и начало раунда при Alt+Tab</span>
+            </span>
+          </label>
+
+          <label class="module-toggle">
+            <input type="checkbox" data-mod="telemetry" checked />
+            <span class="module-toggle-text">
+              <strong>Телеметрия FPS, пинга и потерь</strong>
+              <span>Компактный счётчик фреймтайма, пинга и потери пакетов в углу</span>
+            </span>
+          </label>
+
+          <label class="module-toggle">
+            <input type="checkbox" data-mod="fpscap" checked />
+            <span class="module-toggle-text">
+              <strong>Снять лимит FPS</strong>
+              <span>Ставит fps_max 0 в матче и 144 FPS в меню (меньше нагрев)</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="code-panel">
+          <div class="code-toolbar">
+            <span class="code-filename">autoexec.cfg</span>
+            <div class="toolbar-actions">
+              <button type="button" class="btn" id="copyCfgBtn">Скопировать код</button>
+              <button type="button" class="btn btn-primary" id="downloadCfgBtn">Скачать autoexec.cfg</button>
+            </div>
+          </div>
+          <pre><code id="cfgOutput"></code></pre>
+        </div>
+      </section>
+
+      <!-- STEP 5 -->
+      <section class="step-section" id="step-5" data-step="5">
+        <div class="step-header">
+          <div class="step-title-group">
+            <span class="step-index">Шаг 5</span>
+            <h2>Проверка запуска в игре</h2>
+          </div>
+          <label class="step-check">
+            <input type="checkbox" data-check="5" />
+            Выполнено
+          </label>
+        </div>
+
+        <p>
+          После того как вы скопировали <code>autoexec.cfg</code> в папку <code>game\csgo\cfg\</code>, запустите CS2, откройте консоль (клавиша <code>~</code>) и введите команду проверки:
+        </p>
+
+        <div class="code-panel">
+          <div class="code-toolbar">
+            <span class="code-filename">Консоль CS2 (~)</span>
+            <div class="toolbar-actions">
+              <button type="button" class="btn" id="copyExecBtn">Скопировать команду</button>
+            </div>
+          </div>
+          <pre><code>exec autoexec</code></pre>
+        </div>
+
+        <p>
+          Если в консоли появилась надпись <code>=== AUTOEXEC LOADED SUCCESSFULLY ===</code> — конфиг подхватился и будет запускаться сам при каждом старте игры.
+        </p>
+
+        <details>
+          <summary>Консоль не открывается по клавише «~»</summary>
+          <div class="details-body">
+            Зайдите в <strong>Настройки CS2 → Игра → Включить консоль разработчика (~)</strong> и выберите <strong>Да</strong>. Также переключите раскладку клавиатуры на английскую перед нажатием <code>~</code>.
+          </div>
+        </details>
+
+        <details>
+          <summary>Консоль пишет «couldn't exec autoexec»</summary>
+          <div class="details-body">
+            Убедитесь, что файл лежит именно в папке <code>...\game\csgo\cfg\</code> (а не в старой папке <code>...\csgo\cfg\</code> от CS:GO), и что его имя ровно <code>autoexec.cfg</code>, без лишних цифр в скобках вроде <code>autoexec (1).cfg</code>.
+          </div>
+        </details>
+
+        <details>
+          <summary>Как вернуть стандартный бинд вместо сброса бомбы на X?</summary>
+          <div class="details-body">
+            Снимите галочку «Быстрый сброс бомбы» в конструкторе выше и скачайте файл повторно, либо откройте <code>autoexec.cfg</code> и замените букву <code>"x"</code> на любую удобную клавишу.
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="container site-footer">
+    <span>Спасибо за покупку! Если возникнут вопросы по настройке — напишите в чат заказа на FunPay.</span>
+    <span>Не забудьте подтвердить заказ после проверки.</span>
+  </footer>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'cs2_opt_guide_state_v1';
+
+      // --- Video settings table data ---
+      const videoRows = [
+        {
+          name: 'Режим отображения',
+          balanced: { text: 'На весь экран', tone: 'key' },
+          maxfps: { text: 'На весь экран', tone: 'key' },
+          why: 'Оконный режим добавляет задержку от композитора Windows.'
+        },
+        {
+          name: 'Повышенный контраст игроков',
+          balanced: { text: 'Включено', tone: 'key' },
+          maxfps: { text: 'Включено', tone: 'key' },
+          why: 'Делает модельки противников заметнее на фоне тёмных стен.'
+        },
+        {
+          name: 'Вертикальная синхронизация (V-Sync)',
+          balanced: { text: 'Выключено', tone: 'off' },
+          maxfps: { text: 'Выключено', tone: 'off' },
+          why: 'Убирает искусственную задержку вывода кадров.'
+        },
+        {
+          name: 'NVIDIA Reflex (низкая задержка)',
+          balanced: { text: 'Включено', tone: 'key' },
+          maxfps: { text: 'Вкл + Ускорение', tone: 'key' },
+          why: 'Снижает Input Lag. «Ускорение» полезно, если видеокарта загружена слабее процессора.'
+        },
+        {
+          name: 'Сглаживание (MSAA)',
+          balanced: { text: '4x MSAA', tone: 'normal' },
+          maxfps: { text: 'Нет или CMAA2', tone: 'off' },
+          why: 'Убирает лесенки на дальних дистанциях. Отключение даёт ощутимый прирост FPS.'
+        },
+        {
+          name: 'Общее качество теней',
+          balanced: { text: 'Высокое', tone: 'key' },
+          maxfps: { text: 'Среднее', tone: 'key' },
+          why: 'Не ставьте «Низкое» — иначе пропадут динамические тени врагов из-за углов.'
+        },
+        {
+          name: 'Динамические тени',
+          balanced: { text: 'Все', tone: 'key' },
+          maxfps: { text: 'Все', tone: 'key' },
+          why: 'Показывает тени игроков от ламп и прожекторов внутри помещений.'
+        },
+        {
+          name: 'Детализация моделей и текстур',
+          balanced: { text: 'Среднее / Низкое', tone: 'normal' },
+          maxfps: { text: 'Низкое', tone: 'off' },
+          why: 'Минимально влияет на читаемость игры, но разгружает видеопамять.'
+        },
+        {
+          name: 'Фильтрация текстур',
+          balanced: { text: 'Анизотропная 4x', tone: 'normal' },
+          maxfps: { text: 'Билинейная', tone: 'off' },
+          why: 'Чёткие поверхности под углом практически без потери кадров.'
+        },
+        {
+          name: 'Шейдеры и частицы',
+          balanced: { text: 'Низкое', tone: 'off' },
+          maxfps: { text: 'Низкое', tone: 'off' },
+          why: 'Меньше просадок FPS при взрывах гранат, моликах и стрельбе в дыму.'
+        },
+        {
+          name: 'Глобальное затемнение',
+          balanced: { text: 'Среднее или Выкл', tone: 'off' },
+          maxfps: { text: 'Выключено', tone: 'off' },
+          why: 'Съедает много ресурсов GPU и затемняет тёмные углы.'
+        },
+        {
+          name: 'Расширенный динамический диапазон (HDR)',
+          balanced: { text: 'Производительность', tone: 'normal' },
+          maxfps: { text: 'Производительность', tone: 'key' },
+          why: 'Даёт стабильный фреймтайм без визуальной потери информации.'
+        },
+        {
+          name: 'FidelityFX Super Resolution (FSR)',
+          balanced: { text: 'Выключено', tone: 'off' },
+          maxfps: { text: 'Выкл (или Качество)', tone: 'normal' },
+          why: 'Включайте только на совсем слабых видеокартах — FSR слегка мылит картинку.'
+        }
+      ];
+
+      let currentPreset = 'balanced';
+      const videoTableBody = document.getElementById('videoTableBody');
+      const activePresetName = document.getElementById('activePresetName');
+
+      function renderVideoTable() {
+        videoTableBody.innerHTML = videoRows.map(row => {
+          const item = row[currentPreset];
+          const badgeClass = item.tone === 'key' ? 'val-badge val-key' : (item.tone === 'off' ? 'val-badge val-off' : 'val-badge');
+          return `
+            <tr>
+              <td class="setting-name">${row.name}</td>
+              <td class="setting-val"><span class="${badgeClass}">${item.text}</span></td>
+              <td class="setting-why">${row.why}</td>
+            </tr>
+          `;
+        }).join('');
+        activePresetName.textContent = currentPreset === 'balanced' ? 'Баланс и видимость' : 'Максимум FPS';
+      }
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentPreset = btn.dataset.preset;
+          document.querySelectorAll('.preset-btn').forEach(b => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          renderVideoTable();
+        });
+      });
+
+      // --- Launch options builder ---
+      const launchFlags = document.getElementById('launchFlags');
+      const launchOutput = document.getElementById('launchOutput');
+
+      function updateLaunchOptions() {
+        const selected = Array.from(launchFlags.querySelectorAll('input:checked')).map(i => i.value);
+        launchOutput.textContent = selected.length ? selected.join(' ') : '+exec autoexec.cfg';
+      }
+      launchFlags.addEventListener('change', updateLaunchOptions);
+
+      // --- Tabs ---
+      document.querySelectorAll('.tab-btn').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+          document.querySelectorAll('.tab-panel').forEach(panel => {
+            panel.hidden = panel.dataset.panel !== target;
+          });
+        });
+      });
+
+      // --- Interactive autoexec.cfg builder ---
+      const cfgSnippets = {
+        jump: [
+          '// Прыжок на колёсико и пробел',
+          'bind "mwheeldown" "+jump"',
+          'bind "space" "+jump"'
+        ].join('\n'),
+        radar: [
+          '// Радар на всю карту',
+          'cl_radar_always_centered "0"',
+          'cl_radar_scale "0.4"',
+          'cl_hud_radar_scale "1.15"',
+          'cl_radar_icon_scale_min "0.7"',
+          'cl_radar_rotate "1"'
+        ].join('\n'),
+        dropc4: [
+          '// Быстрый сброс бомбы на клавишу X (безопасно: без бомбы просто достанет нож)',
+          'alias "+dropc4" "slot3; slot5"',
+          'alias "-dropc4" "drop"',
+          'bind "x" "+dropc4"'
+        ].join('\n'),
+        sound: [
+          '// Звук игры в свёрнутом окне и интерфейс',
+          'snd_mute_losefocus "0"',
+          'cl_showloadout "1"',
+          'hud_scaling "0.85"'
+        ].join('\n'),
+        telemetry: [
+          '// Телеметрия фреймтайма, пинга и потери пакетов',
+          'cl_hud_telemetry_frametime_show "2"',
+          'cl_hud_telemetry_ping_show "2"',
+          'cl_hud_telemetry_net_misdelivery_show "1"'
+        ].join('\n'),
+        fpscap: [
+          '// Снятие ограничения FPS',
+          'fps_max "0"',
+          'fps_max_ui "144"'
+        ].join('\n')
+      };
+
+      const cfgModules = document.getElementById('cfgModules');
+      const cfgOutput = document.getElementById('cfgOutput');
+
+      function buildAutoexec() {
+        const parts = ['// CS2 Autoexec — сгенерировано в руководстве по оптимизации'];
+        cfgModules.querySelectorAll('input:checked').forEach(input => {
+          const mod = cfgSnippets[input.dataset.mod];
+          if (mod) parts.push(mod);
+        });
+        parts.push('host_writeconfig\necho "=== AUTOEXEC LOADED SUCCESSFULLY ==="');
+        cfgOutput.textContent = parts.join('\n\n');
+      }
+      cfgModules.addEventListener('change', buildAutoexec);
+
+      // --- Copy & Download helpers ---
+      async function copyText(text, btn, defaultLabel) {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        btn.classList.add('is-copied');
+        btn.textContent = 'Скопировано';
+        setTimeout(() => {
+          btn.classList.remove('is-copied');
+          btn.textContent = defaultLabel;
+        }, 1800);
+      }
+
+      document.getElementById('copyLaunchBtn').addEventListener('click', function () {
+        copyText(launchOutput.textContent, this, 'Скопировать строку');
+      });
+
+      document.getElementById('copyCfgBtn').addEventListener('click', function () {
+        copyText(cfgOutput.textContent, this, 'Скопировать код');
+      });
+
+      document.getElementById('copyExecBtn').addEventListener('click', function () {
+        copyText('exec autoexec', this, 'Скопировать команду');
+      });
+
+      document.getElementById('downloadCfgBtn').addEventListener('click', function () {
+        const blob = new Blob([cfgOutput.textContent + '\n'], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'autoexec.cfg';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        this.classList.add('is-copied');
+        this.textContent = 'Файл скачан';
+        setTimeout(() => {
+          this.classList.remove('is-copied');
+          this.textContent = 'Скачать autoexec.cfg';
+        }, 2000);
+      });
+
+      // --- Step progress + localStorage persistence ---
+      const checks = Array.from(document.querySelectorAll('input[data-check]'));
+      const progressCount = document.getElementById('progressCount');
+      const progressFill = document.getElementById('progressFill');
+      const progressNote = document.getElementById('progressNote');
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+          checks.forEach(ch => {
+            if (saved[ch.dataset.check]) ch.checked = true;
+          });
+        } catch {}
+      }
+
+      function saveAndSyncProgress() {
+        const state = {};
+        let done = 0;
+        checks.forEach(ch => {
+          const id = ch.dataset.check;
+          state[id] = ch.checked;
+          if (ch.checked) done++;
+
+          const section = document.querySelector(`.step-section[data-step="${id}"]`);
+          const nav = document.querySelector(`.nav-link[data-nav="${id}"]`);
+          if (section) section.classList.toggle('is-complete', ch.checked);
+          if (nav) nav.classList.toggle('is-done', ch.checked);
+        });
+
+        progressCount.textContent = `${done} / ${checks.length}`;
+        progressFill.style.width = `${(done / checks.length) * 100}%`;
+
+        if (done === checks.length) {
+          progressNote.textContent = 'Все шаги выполнены — можно запускать матч и тестировать новый FPS.';
+        } else if (done > 0) {
+          progressNote.textContent = `Осталось шагов: ${checks.length - done}. Прогресс сохраняется автоматически.`;
+        } else {
+          progressNote.textContent = 'Выберите пресет вашего ПК слева и пройдите шаги сверху вниз — это займёт 5–7 минут.';
+        }
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      checks.forEach(ch => ch.addEventListener('change', saveAndSyncProgress));
+
+      // Init
+      loadState();
+      renderVideoTable();
+      updateLaunchOptions();
+      buildAutoexec();
+      saveAndSyncProgress();
+    })();
+  </script>
+</body>
+</html>
