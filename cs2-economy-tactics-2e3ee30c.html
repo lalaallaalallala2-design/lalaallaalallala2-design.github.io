@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>CS2 — Экономика MR12, калькулятор закупки и тактика Premier / FACEIT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tektur:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #10141a;
+      --bg-surface: #171d26;
+      --bg-inset: #0b0e13;
+      --border: #263140;
+      --border-strong: #37465b;
+      --ink-primary: #eef2f7;
+      --ink-secondary: #97a6b9;
+      --ink-muted: #6c7a8d;
+      --gold: #e5a038;
+      --gold-soft: rgba(229, 160, 56, 0.14);
+      --gold-border: rgba(229, 160, 56, 0.44);
+      --ct-blue: #4ea1f3;
+      --ct-soft: rgba(78, 161, 243, 0.14);
+      --ok: #3ec982;
+      --ok-soft: rgba(62, 201, 130, 0.14);
+      --warn: #e56b55;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --font-display: 'Tektur', 'Segoe UI', system-ui, sans-serif;
+      --font-body: 'Golos Text', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--bg-canvas); color: var(--ink-primary); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+    body {
+      margin: 0; min-height: 100vh;
+      background:
+        radial-gradient(760px 360px at 15% -8%, rgba(78, 161, 243, 0.08), transparent 60%),
+        radial-gradient(760px 360px at 85% 5%, rgba(229, 160, 56, 0.07), transparent 60%),
+        var(--bg-canvas);
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    .hero-band {
+      border-bottom: 1px solid var(--border); padding: 36px 0 30px;
+      background-image: linear-gradient(to right, rgba(255,255,255,0.022) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.022) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .badge {
+      display: inline-flex; padding: 4px 10px; border-radius: var(--radius-sm);
+      background: var(--gold-soft); border: 1px solid var(--gold-border); color: var(--gold); font-size: 13px; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 10px; font-family: var(--font-display); font-size: clamp(26px, 3.8vw, 40px); line-height: 1.14; max-width: 24ch; }
+    .lead { margin: 0; color: var(--ink-secondary); max-width: 64ch; }
+
+    .stack { display: flex; flex-direction: column; gap: 26px; padding: 28px 0 50px; }
+    .panel { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px 26px; }
+    h2 { margin: 0 0 14px; font-family: var(--font-display); font-size: 21px; }
+
+    .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 13.5px; color: var(--ink-secondary); }
+    .seg-group { display: flex; gap: 8px; }
+    .seg-btn {
+      flex: 1; appearance: none; background: var(--bg-inset); border: 1px solid var(--border-strong);
+      color: var(--ink-secondary); padding: 9px 12px; border-radius: var(--radius-sm);
+      font-family: var(--font-body); font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .seg-btn[aria-pressed="true"].ct { background: var(--ct-soft); border-color: var(--ct-blue); color: var(--ct-blue); }
+    .seg-btn[aria-pressed="true"].t { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+
+    input[type="range"] { width: 100%; accent-color: var(--gold); }
+    select {
+      background: var(--bg-inset); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      color: var(--ink-primary); padding: 9px 12px; font-family: var(--font-body); font-size: 14px;
+    }
+
+    .decision-box {
+      background: var(--bg-inset); border: 1px solid var(--border); border-left: 4px solid var(--gold);
+      border-radius: var(--radius-md); padding: 20px 22px;
+    }
+    .decision-tag { font-family: var(--font-display); font-size: 24px; color: var(--gold); margin-bottom: 8px; }
+    .decision-sub { font-size: 14.5px; color: var(--ink-secondary); margin: 0 0 14px; }
+    .decision-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .d-stat { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .d-stat span { display: block; font-size: 12px; color: var(--ink-muted); }
+    .d-stat strong { font-family: var(--font-mono); font-size: 16px; color: var(--ink-primary); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; padding: 9px 10px; font-size: 12.5px; color: var(--ink-muted); border-bottom: 1px solid var(--border); }
+    td { padding: 10px; border-bottom: 1px solid rgba(38,49,64,0.65); color: var(--ink-secondary); }
+    td strong { color: var(--ink-primary); }
+    tr:last-child td { border-bottom: 0; }
+    .money { font-family: var(--font-mono); color: var(--ok); font-weight: 600; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .rule-card { background: var(--bg-inset); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 10px; font-size: 14px; color: var(--ink-secondary); }
+    .rule-card strong { color: var(--ink-primary); display: block; margin-bottom: 4px; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 22px 0 36px; color: var(--ink-muted); font-size: 13.5px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    @media (max-width: 820px) { .calc-grid, .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .container { padding: 0 16px; } .panel { padding: 18px 16px; } }
+  </style>
+</head>
+<body>
+  <header class="hero-band">
+    <div class="container">
+      <div class="badge">Counter-Strike 2 · Обучение и Тактика</div>
+      <h1>Экономика MR12 и тактика закупки в CS2</h1>
+      <p class="lead">
+        В формате MR12 (до 13 раундов) одна лишняя форс-закупка ломает экономику на 3 раунда вперёд. Используйте калькулятор решений ниже и шпаргалку по бонусам, чтобы стабильно поднимать рейтинг в Premier и FACEIT.
+      </p>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <!-- Economy Calculator -->
+    <section class="panel">
+      <h2>Интерактивный калькулятор закупки раунда (MR12)</h2>
+      <div class="calc-grid">
+        <div>
+          <div class="field">
+            <span>Ваша сторона</span>
+            <div class="seg-group">
+              <button type="button" class="seg-btn ct" data-side="ct" aria-pressed="true">Спецназ (CT)</button>
+              <button type="button" class="seg-btn t" data-side="t" aria-pressed="false">Террористы (T)</button>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>Ваши текущие деньги: <strong id="moneyLabel" style="color:var(--gold);font-family:var(--font-mono);">$2600</strong></span>
+            <input type="range" id="moneySlider" min="0" max="10000" step="50" value="2600" />
+          </label>
+
+          <label class="field">
+            <span>Текущий бонус поражений (квадратики в TAB)</span>
+            <select id="lossSelect">
+              <option value="1400">1 полоска — $1400 (после победы)</option>
+              <option value="1900" selected>2 полоски — $1900 (1 поражение / проиграна пистолетка)</option>
+              <option value="2400">3 полоски — $2400 (2 поражения подряд)</option>
+              <option value="2900">4 полоски — $2900 (3 поражения подряд)</option>
+              <option value="3400">5 полосок — $3400 (максимум, 4+ поражений)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="decision-box" id="decisionBox">
+          <div class="decision-tag" id="decisionTitle">ЭКО / ПОЛУБАЙ ДО $2000</div>
+          <p class="decision-sub" id="decisionText"></p>
+          <div class="decision-stats">
+            <div class="d-stat">
+              <span>Порог фулл-бая (следующий раунд)</span>
+              <strong id="fullBuyNeed">$4400</strong>
+            </div>
+            <div class="d-stat">
+              <span>Можно потратить сейчас без вреда</span>
+              <strong id="safeSpend">$600</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MR12 Tables -->
+    <section class="panel">
+      <h2>Точная таблица наград и бонусов CS2 (MR12)</h2>
+      <div class="grid-2">
+        <div>
+          <table>
+            <thead>
+              <tr><th>Событие в раунде</th><th>Награда игроку</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Победа</strong> (ликвидация / время)</td><td class="money">+$3250</td></tr>
+              <tr><td><strong>Победа</strong> (взрыв / разминирование C4)</td><td class="money">+$3500</td></tr>
+              <tr><td><strong>Установка C4</strong> (даже при проигрыше раунда)</td><td class="money">+$600 команде (+$300 плентеру)</td></tr>
+              <tr><td><strong>1-е поражение / проигрыш пистолетки</strong></td><td class="money">+$1900</td></tr>
+              <tr><td><strong>Поражение (CT выжил после истечения времени)</strong></td><td class="money">$0 (если T выжил по таймеру)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <table>
+            <thead>
+              <tr><th>Убийство из оружия</th><th>Награда за фраг</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Дробовики</strong> (XM1014, MAG-7, Nova)</td><td class="money">+$900</td></tr>
+              <tr><td><strong>Пистолеты-пулемёты</strong> (MP9, MAC-10, MP7)</td><td class="money">+$600 (P90: +$300)</td></tr>
+              <tr><td><strong>Винтовки и пистолеты</strong> (AK, M4, Deagle)</td><td class="money">+$300</td></tr>
+              <tr><td><strong>AWP</strong></td><td class="money">+$100</td></tr>
+              <tr><td><strong>Нож</strong></td><td class="money">+$1500</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Practical Premier / FACEIT rules -->
+    <section class="panel">
+      <h2>6 золотых правил экономики в Premier и FACEIT</h2>
+      <div class="grid-2">
+        <div>
+          <div class="rule-card">
+            <strong>1. Проиграли пистолетку за T, но поставили бомбу?</strong>
+            В 90% случаев играйте полное ЭКО во 2-м раунде (ничего не покупайте!) — тогда уже в 3-м раунде у вас будет полноценный закуп AK-47 + броня + гранаты против слабых SMG защиты.
+          </div>
+          <div class="rule-card">
+            <strong>2. Проиграли пистолетку за CT?</strong>
+            В MR12 популярны два варианта всей командой: либо <strong>форс во 2-м раунде</strong> (MP9/Deagle + броня) + эко в 3-м, чтобы купить фулл в 4-м; либо сразу эко во 2-м и фулл-бай в 3-м с $1900+$2400. Главное — делать это <em>всей пятёркой</em>, а не в одиночку.
+          </div>
+          <div class="rule-card">
+            <strong>3. Правило «$2000 на балансе»</strong>
+            В эко-раунде тратьте деньги так, чтобы на счету осталось минимум <strong>$2000–$2200</strong> (если луз-бонус $1900–$2400). Тогда в следующем раунде у вас гарантированно будет $4100–$4600 на винтовку и гранаты.
+          </div>
+        </div>
+
+        <div>
+          <div class="rule-card">
+            <strong>4. Защита (CT): не покупайте шлем против AK-47</strong>
+            Если у террористов полная экономика и 4–5 AK-47/AWP, берите обычную броню за <strong>$650</strong> вместо $1000 — AK всё равно убивает с 1 пули в голову, а сэкономленные $350 — это лишний смок или флешка.
+          </div>
+          <div class="rule-card">
+            <strong>5. Когда сейвить за CT (1v3 / 1v4)?</strong>
+            Если бомба уже стоит, у вас M4/AWP и броня, а противников трое с полным ХП — почти всегда выгоднее сохранить девайс. Вы спасёте ~$4000 команде, а также получите $1900–$3400 за проигранный раунд!
+          </div>
+          <div class="rule-card">
+            <strong>6. Последний раунд половины (12-й раунд)</strong>
+            Тратьте деньги в ноль! Покупайте гранаты, киты, дропайте тимейтам улучшенные пистолеты или винтовки — после смены сторон баланс всё равно сбросится до $800.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>Спасибо за покупку! Если возникнут вопросы — напишите в чат заказа на FunPay.</span>
+    <span>Не забудьте подтвердить заказ после проверки.</span>
+  </footer>
+
+  <script>
+    (function () {
+      let side = 'ct';
+      const moneySlider = document.getElementById('moneySlider');
+      const moneyLabel = document.getElementById('moneyLabel');
+      const lossSelect = document.getElementById('lossSelect');
+      const decisionBox = document.getElementById('decisionBox');
+      const decisionTitle = document.getElementById('decisionTitle');
+      const decisionText = document.getElementById('decisionText');
+      const fullBuyNeed = document.getElementById('fullBuyNeed');
+      const safeSpend = document.getElementById('safeSpend');
+
+      function updateCalc() {
+        const money = Number(moneySlider.value);
+        const nextLoss = Math.min(3400, Number(lossSelect.value) + 500);
+        const fullBuy = side === 'ct' ? 4400 : 3900;
+        const minKeep = Math.max(0, fullBuy - nextLoss);
+        const canSpend = Math.max(0, money - minKeep);
+
+        moneyLabel.textContent = `$${money}`;
+        fullBuyNeed.textContent = `$${fullBuy}`;
+        safeSpend.textContent = `$${canSpend}`;
+
+        if (money >= fullBuy) {
+          decisionBox.style.borderLeftColor = '#3ec982';
+          decisionTitle.style.color = '#3ec982';
+          decisionTitle.textContent = 'ФУЛЛ-БАЙ (ПОЛНЫЙ ЗАКУП)';
+          decisionText.textContent = side === 'ct'
+            ? 'Хватает на M4A1-S/M4A4 + броня ($650 против AK или $1000 против эко) + 3–4 гранаты и дефьюз-кит. Проверьте, хватает ли денег остальной команде.'
+            : 'Хватает на AK-47 + броня со шлемом ($1000) + полный набор гранат (смок, 2 флешки, молотов). Играйте полноценный командный выход.';
+        } else if (money >= fullBuy - 700) {
+          decisionBox.style.borderLeftColor = '#4ea1f3';
+          decisionTitle.style.color = '#4ea1f3';
+          decisionTitle.textContent = 'ЛАЙТ-ФУЛЛ / ПОПРОСИТЬ ДРОП';
+          decisionText.textContent = side === 'ct'
+            ? 'Берите MP9/FAMAS + броня + смок/флешка, либо попросите дроп M4 у тимейта с большим балансом. Не тратьтесь на AWP без брони и гранат.'
+            : 'Берите Galil AR + броня + 2–3 гранаты либо AK-47 + броня с 1 смоком — этого уже достаточно для сильного раунда за атаку.';
+        } else if (canSpend >= 1400) {
+          decisionBox.style.borderLeftColor = '#e5a038';
+          decisionTitle.style.color = '#e5a038';
+          decisionTitle.textContent = `ПОЛУБАЙ ДО $${minKeep}`;
+          decisionText.textContent = `У вас есть лишние $${canSpend}: можно взять Deagle/Tec-9/Five-SeveN + броню или гранату, оставив на балансе $${minKeep}. В следующем раунде всё равно будет фулл-бай.`;
+        } else {
+          decisionBox.style.borderLeftColor = '#e56b55';
+          decisionTitle.style.color = '#e56b55';
+          decisionTitle.textContent = `ЭКО (КОПИМ ДО $${minKeep})`;
+          decisionText.textContent = canSpend > 0
+            ? `Можно потратить не больше $${canSpend} (например, P250 за $300 или флешку за $200). Не сливайте деньги в ноль, иначе сломаете закуп в следующем раунде!`
+            : 'Ничего не покупайте — играйте со стартовым пистолетом, чтобы в следующем раунде выйти на полноценный фулл-бай всей командой.';
+        }
+      }
+
+      document.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          side = btn.dataset.side;
+          document.querySelectorAll('.seg-btn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+          updateCalc();
+        });
+      });
+
+      moneySlider.addEventListener('input', updateCalc);
+      lossSelect.addEventListener('change', updateCalc);
+      updateCalc();
+    })();
+  </script>
+</body>
+</html>
