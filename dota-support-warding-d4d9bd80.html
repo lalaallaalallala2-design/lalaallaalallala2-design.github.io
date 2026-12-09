@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>DOTA 2 — Гайд саппорта (4 и 5 поз.): вардинг, отводы и стаки</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tektur:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #111014;
+  --surface: #19171e;
+  --inset: #0c0b0e;
+  --border: #2c2834;
+  --border-hi: #423b4f;
+  --ink: #f0ece4;
+  --muted: #a39cac;
+  --dim: #736c7d;
+  --crimson: #d64531;
+  --crimson-soft: rgba(214, 69, 49, 0.14);
+  --crimson-border: rgba(214, 69, 49, 0.45);
+  --gold: #d9a44a;
+  --gold-soft: rgba(217, 164, 74, 0.14);
+  --gold-border: rgba(217, 164, 74, 0.44);
+  --ok: #46c47e;
+  --ok-soft: rgba(70, 196, 126, 0.14);
+  --font-d: 'Tektur', 'Segoe UI', system-ui, sans-serif;
+  --font-b: 'Golos Text', 'Segoe UI', system-ui, sans-serif;
+  --font-m: 'JetBrains Mono', Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); font-family: var(--font-b); font-size: 16px; line-height: 1.55; }
+body {
+  margin: 0; min-height: 100vh;
+  background: radial-gradient(840px 380px at 86% -8%, rgba(214,69,49,0.11), transparent 60%),
+              radial-gradient(660px 340px at 12% 10%, rgba(217,164,74,0.08), transparent 60%), var(--bg);
+}
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
+.hero { border-bottom: 1px solid var(--border); padding: 34px 0 28px; }
+.tag {
+  display: inline-flex; padding: 4px 10px; border-radius: 3px;
+  background: var(--gold-soft); border: 1px solid var(--gold-border); color: var(--gold);
+  font-size: 13px; font-weight: 600; margin-bottom: 12px;
+}
+h1 { margin: 0 0 10px; font-family: var(--font-d); font-size: clamp(25px, 3.6vw, 39px); line-height: 1.14; max-width: 24ch; }
+.lead { margin: 0; color: var(--muted); max-width: 64ch; }
+main { padding: 28px 0 54px; display: flex; flex-direction: column; gap: 22px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 22px 24px; }
+h2 { margin: 0 0 14px; font-family: var(--font-d); font-size: 20px; }
+h3 { margin: 0 0 8px; font-family: var(--font-d); font-size: 16.5px; color: var(--gold); }
+p { margin: 0 0 12px; color: var(--muted); }
+p:last-child { margin-bottom: 0; }
+strong { color: var(--ink); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 14px; }
+.card { background: var(--inset); border: 1px solid var(--border); border-radius: 5px; padding: 15px 16px; }
+.btn {
+  appearance: none; border: 1px solid var(--border-hi); background: #26222f; color: var(--ink);
+  padding: 8px 14px; border-radius: 4px; font-family: var(--font-b); font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.btn-p { background: var(--gold); border-color: var(--gold); color: #111014; }
+.btn.ok { background: var(--ok-soft); border-color: rgba(70,196,126,0.5); color: var(--ok); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.tab {
+  appearance: none; background: transparent; border: 0; border-bottom: 2px solid transparent;
+  padding: 8px 13px; color: var(--muted); font-family: var(--font-b); font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: -1px;
+}
+.tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+.chip {
+  appearance: none; background: var(--inset); border: 1px solid var(--border); color: var(--muted);
+  padding: 7px 12px; border-radius: 4px; font-family: var(--font-b); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.chip.active { background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; padding: 9px 10px; font-size: 12.5px; color: var(--dim); border-bottom: 1px solid var(--border); }
+td { padding: 10px; border-bottom: 1px solid rgba(44,40,52,0.7); color: var(--muted); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 12.5px; font-weight: 600; background: var(--inset); border: 1px solid var(--border-hi); color: var(--ink); }
+.pill.hi { background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold); }
+.code {
+  background: var(--inset); border: 1px solid var(--border); border-radius: 5px; padding: 12px 14px;
+  font-family: var(--font-m); font-size: 13px; color: #f4d3a1; overflow-x: auto; white-space: pre-wrap;
+}
+.check-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; background: var(--inset);
+  border: 1px solid var(--border); border-radius: 4px; cursor: pointer; margin-bottom: 8px; font-size: 14px; color: var(--muted);
+}
+.check-item input { accent-color: var(--gold); width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; }
+.metric { background: var(--inset); border: 1px solid var(--border); border-radius: 5px; padding: 13px 15px; }
+.metric span { display: block; font-size: 12.5px; color: var(--dim); }
+.metric strong { font-family: var(--font-d); font-size: 22px; color: var(--gold); }
+input[type="number"], input[type="text"], select {
+  background: var(--inset); border: 1px solid var(--border-hi); border-radius: 4px;
+  color: var(--ink); padding: 9px 11px; font-family: var(--font-m); font-size: 14px; width: 100%;
+}
+input[type="range"] { width: 100%; accent-color: var(--gold); }
+footer { border-top: 1px solid var(--border); padding: 20px 0 34px; color: var(--dim); font-size: 13.5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .wrap { padding: 0 15px; } .panel { padding: 18px 15px; } }
+</style>
+</head>
+<body>
+  <header class="hero"><div class="wrap">
+    <div class="tag">DOTA 2 · Саппорт 4/5</div>
+    <h1>Гайд саппорта (4/5 поз.): отводы, вардинг и стаки</h1>
+    <p class="lead">Точные секунды пулов и стаков, 3 правила умного вардинга без мгновенного деварда и план действий саппорта на линии.</p>
+  </div></header>
+  <main class="wrap">
+    <section class="panel">
+      <h2>Точные секунды отводов (пулов) и стаков</h2>
+      <div class="grid-3">
+        <div class="metric"><span>Малый лагерь (отвод)</span><strong>:15 и :45</strong></div>
+        <div class="metric"><span>Большой лагерь (отвод)</span><strong>:18 и :48</strong></div>
+        <div class="metric"><span>Стак большинства лагерей</span><strong>:54 – :55</strong></div>
+      </div>
+      <div class="card" style="margin-top:14px;"><strong>Полу-отвод (Half-pull):</strong> ударьте малый лагерь на <code>:17</code> или <code>:47</code>, чтобы увести только 2 последних крипа (дальника + мечника). Линия не запушится к врагу, а вражеский оффлейнер потеряет половину пачки опыта!</div>
+    </section>
+    <section class="panel">
+      <h2>Умный вардинг: как не отдавать обсы на девард</h2>
+      <div class="grid-2">
+        <div class="card"><h3>Не ставьте на очевидные «глаза» (клифы)</h3><p>Возвышенности со значком глаза вражеские саппорты проверяют первыми. Ставьте Observer на границе прохода, у лестниц или в линию деревьев — он простоит все 6 минут.</p></div>
+        <div class="card"><h3>Вардите под следующую цель</h3><p>Если ваша команда планирует давить Т2 мид или идти на Рошана — ставьте глубокий вард в лес врага за 1–2 минуты до выхода (под Смоком!).</p></div>
+        <div class="card"><h3>Сентри-контроль на линии</h3><p>На 0:00 купите 1–2 Sentry: заблокируйте вражеский большой лагерь (если вы поз. 5) или вражеский малый лагерь (если вы поз. 4).</p></div>
+        <div class="card"><h3>Первые слоты саппорта</h3><p>Не копите 20 минут на Аганим! <strong>Glimmer Cape, Force Staff, Solar Crest, Pavise, Lotus Orb</strong> выигрывают драки гораздо чаще.</p></div>
+      </div>
+    </section>
+    </main>
+  <footer class="wrap">
+    <span>Спасибо за покупку! Если возникнут вопросы — напишите в чат заказа на FunPay.</span>
+    <span>Не забудьте подтвердить заказ после проверки.</span>
+  </footer>
+  <script></script>
+</body>
+</html>
