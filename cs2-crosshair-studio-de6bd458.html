@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>CS2 — Про-прицелы и визуальный конструктор прицела</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tektur:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #10141a;
+      --bg-surface: #171d26;
+      --bg-inset: #0b0e13;
+      --border: #263140;
+      --border-strong: #37465b;
+      --ink-primary: #eef2f7;
+      --ink-secondary: #97a6b9;
+      --ink-muted: #6c7a8d;
+      --gold: #e5a038;
+      --gold-soft: rgba(229, 160, 56, 0.14);
+      --gold-border: rgba(229, 160, 56, 0.44);
+      --ct-blue: #4ea1f3;
+      --ok: #3ec982;
+      --ok-soft: rgba(62, 201, 130, 0.14);
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --font-display: 'Tektur', 'Segoe UI', system-ui, sans-serif;
+      --font-body: 'Golos Text', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(820px 380px at 80% -10%, rgba(78, 161, 243, 0.08), transparent 60%),
+        radial-gradient(640px 340px at 15% 5%, rgba(229, 160, 56, 0.07), transparent 60%),
+        var(--bg-canvas);
+    }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+    .hero-band {
+      border-bottom: 1px solid var(--border);
+      padding: 36px 0 30px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: clamp(26px, 3.8vw, 40px);
+      line-height: 1.14;
+      max-width: 22ch;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--ink-secondary);
+      max-width: 62ch;
+    }
+
+    /* Main Studio Grid */
+    .studio {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 24px;
+      padding: 28px 0 36px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+    }
+
+    .panel-title {
+      margin: 0 0 14px;
+      font-family: var(--font-display);
+      font-size: 19px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Live Preview Canvas */
+    .preview-stage {
+      position: relative;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      aspect-ratio: 16 / 9;
+      background: #1a212b;
+      margin-bottom: 14px;
+    }
+
+    #crosshairCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .bg-switcher {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .chip-btn {
+      appearance: none;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .chip-btn[aria-pressed="true"] {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+
+    /* Sliders */
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 18px;
+    }
+
+    .ctrl {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .ctrl-val {
+      font-family: var(--font-mono);
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .color-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .swatch[aria-pressed="true"] {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px var(--gold);
+    }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .check-pill input {
+      accent-color: var(--gold);
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Code box */
+    .code-box {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-top: 16px;
+    }
+
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      flex-wrap: wrap;
+    }
+
+    .code-label {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: #1f2836;
+      color: var(--ink-primary);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--gold-border); }
+
+    .btn-primary {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #10141a;
+    }
+
+    .btn.is-ok {
+      background: var(--ok-soft);
+      border-color: rgba(62, 201, 130, 0.5);
+      color: var(--ok);
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #dce5f0;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Pro Players Database */
+    .section-block {
+      padding: 0 0 42px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+    }
+
+    .pro-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .pro-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pro-card.is-active {
+      border-color: var(--gold-border);
+    }
+
+    .pro-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .pro-name {
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: var(--ink-primary);
+    }
+
+    .pro-role {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .pro-specs {
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .pro-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      color: #e9c47f;
+      word-break: break-all;
+    }
+
+    .pro-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    /* Import Instructions */
+    .howto-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .howto-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .howto-card h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 16px;
+      color: var(--gold);
+    }
+
+    .howto-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: #e9c47f;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 22px 0 36px;
+      color: var(--ink-muted);
+      font-size: 13.5px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .studio { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .control-grid { grid-template-columns: 1fr; }
+      .container { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero-band">
+    <div class="container">
+      <div class="badge">Counter-Strike 2 · Прицелы</div>
+      <h1>Про-прицелы и визуальный конструктор CS2</h1>
+      <p class="lead">
+        Проверяйте прицел на светлом и тёмном фоне карты, нажимайте на любого про-игрока для примерки или подгоняйте линии под себя — и забирайте готовую команду для консоли или файл <code>crosshair.cfg</code>.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="studio">
+      <!-- Left: Canvas preview + output -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Предпросмотр прицела</span>
+          <span id="presetIndicator" style="font-family: var(--font-body); font-size: 13px; color: var(--gold); font-weight: 500;">Свой пресет</span>
+        </div>
+
+        <div class="preview-stage">
+          <canvas id="crosshairCanvas" width="720" height="405"></canvas>
+        </div>
+
+        <div class="bg-switcher" role="group" aria-label="Фон проверки">
+          <button type="button" class="chip-btn" data-bg="dust" aria-pressed="true">Песок Dust2 (светлый)</button>
+          <button type="button" class="chip-btn" data-bg="dark" aria-pressed="false">Тёмный угол Inferno</button>
+          <button type="button" class="chip-btn" data-bg="sky" aria-pressed="false">Яркое небо</button>
+          <button type="button" class="chip-btn" data-bg="grid" aria-pressed="false">Контрастная сетка</button>
+        </div>
+
+        <div class="code-box">
+          <div class="code-bar">
+            <span class="code-label">Команда для консоли CS2 (~) — работает всегда</span>
+            <div class="btn-group">
+              <button type="button" class="btn btn-primary" id="copyConsoleBtn">Скопировать в консоль</button>
+              <button type="button" class="btn" id="downloadCfgBtn">Скачать crosshair.cfg</button>
+            </div>
+          </div>
+          <pre><code id="consoleOutput"></code></pre>
+        </div>
+      </div>
+
+      <!-- Right: Sliders & colors -->
+      <div class="panel">
+        <div class="panel-title"><span>Параметры прицела</span></div>
+
+        <div class="control-grid">
+          <label class="ctrl">
+            <span class="ctrl-head"><span>Длина линий (size)</span><span class="ctrl-val" id="vSize">2.0</span></span>
+            <input type="range" id="size" min="0" max="8" step="0.5" value="2" />
+          </label>
+
+          <label class="ctrl">
+            <span class="ctrl-head"><span>Зазор (gap)</span><span class="ctrl-val" id="vGap">-3.0</span></span>
+            <input type="range" id="gap" min="-5" max="5" step="0.5" value="-3" />
+          </label>
+
+          <label class="ctrl">
+            <span class="ctrl-head"><span>Толщина (thickness)</span><span class="ctrl-val" id="vThick">0.5</span></span>
+            <input type="range" id="thick" min="0.5" max="3" step="0.5" value="0.5" />
+          </label>
+
+          <label class="ctrl">
+            <span class="ctrl-head"><span>Прозрачность (alpha)</span><span class="ctrl-val" id="vAlpha">255</span></span>
+            <input type="range" id="alpha" min="80" max="255" step="5" value="255" />
+          </label>
+        </div>
+
+        <div class="check-row">
+          <label class="check-pill"><input type="checkbox" id="dot" /> Точка в центре</label>
+          <label class="check-pill"><input type="checkbox" id="outline" /> Чёрная обводка</label>
+          <label class="check-pill"><input type="checkbox" id="tstyle" /> T-образный (без верха)</label>
+          <label class="check-pill"><input type="checkbox" id="recoil" /> Следование за отдачей</label>
+        </div>
+
+        <div class="color-row" aria-label="Цвет прицела">
+          <span style="font-size: 13.5px; color: var(--ink-secondary); margin-right: 4px;">Цвет:</span>
+          <button type="button" class="swatch" data-color="0,255,145" style="background:#00ff91" aria-pressed="true" title="Мятно-зелёный"></button>
+          <button type="button" class="swatch" data-color="0,255,255" style="background:#00ffff" aria-pressed="false" title="Голубой (Cyan)"></button>
+          <button type="button" class="swatch" data-color="255,255,255" style="background:#ffffff" aria-pressed="false" title="Белый"></button>
+          <button type="button" class="swatch" data-color="255,230,0" style="background:#ffe600" aria-pressed="false" title="Жёлтый"></button>
+          <button type="button" class="swatch" data-color="255,60,60" style="background:#ff3c3c" aria-pressed="false" title="Красный"></button>
+          <button type="button" class="swatch" data-color="255,70,220" style="background:#ff46dc" aria-pressed="false" title="Розовый"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Актуальная база про-игроков CS2</h2>
+        <span style="font-size: 13.5px; color: var(--ink-secondary);">Нажмите «Примерить», чтобы загрузить прицел в конструктор, или скопируйте код импорта.</span>
+      </div>
+      <div class="pro-grid" id="proGrid"></div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Как установить прицел в CS2 за 15 секунд</h2>
+      </div>
+      <div class="howto-grid">
+        <div class="howto-card">
+          <h3>Способ 1 — Код импорта</h3>
+          <p>Откройте <strong>Настройки CS2 → Игра → Прицел → Поделиться или импортировать</strong>, вставьте код вида <code>CSGO-...</code> и нажмите «Импорт».</p>
+        </div>
+        <div class="howto-card">
+          <h3>Способ 2 — Через консоль (~)</h3>
+          <p>Нажмите <strong>Скопировать в консоль</strong> в конструкторе выше, откройте консоль в игре (<code>~</code>), вставьте строку и нажмите Enter. Работает после любых патчей.</p>
+        </div>
+        <div class="howto-card">
+          <h3>Способ 3 — Файл crosshair.cfg</h3>
+          <p>Скачайте <code>crosshair.cfg</code>, положите в <code>...\game\csgo\cfg\</code> и пропишите в консоли <code>exec crosshair</code> (или добавьте эту строку в свой <code>autoexec.cfg</code>).</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>Спасибо за покупку! Если возникнут вопросы по установке — напишите в чат заказа на FunPay.</span>
+    <span>Не забудьте подтвердить заказ после проверки.</span>
+  </footer>
+
+  <script>
+    (function () {
+      const pros = [
+        {
+          name: 'donk',
+          role: 'Team Spirit · Рифлер',
+          code: 'CSGO-P4yuH-FPFL8-2xD9G-n4qUn-QT43L',
+          specs: 'Маленький классический · Без обводки · 1280×960',
+          cfg: { size: 1.5, gap: -3.5, thick: 0.5, alpha: 255, dot: false, outline: false, tstyle: false, recoil: false, rgb: [0, 255, 145] }
+        },
+        {
+          name: 'm0NESY',
+          role: 'Снайпер · AWP / Рифл',
+          code: 'CSGO-kNweN-Y49Xt-wFjGv-CeNoB-JG8nM',
+          specs: 'Компактный жёлтый · Чёткий центр · 1280×960',
+          cfg: { size: 2.0, gap: -3.0, thick: 0.5, alpha: 255, dot: false, outline: false, tstyle: false, recoil: false, rgb: [255, 230, 0] }
+        },
+        {
+          name: 'ZywOo',
+          role: 'Team Vitality · AWP / Универсал',
+          code: 'CSGO-nCfX7-54ue9-aC5eV-6Womf-Q6izO',
+          specs: 'Сбалансированный зелёный · Комфорт на любой дистанции',
+          cfg: { size: 2.0, gap: -3.0, thick: 0.5, alpha: 255, dot: false, outline: false, tstyle: false, recoil: false, rgb: [0, 255, 145] }
+        },
+        {
+          name: 'NiKo',
+          role: 'Рифлер · Точные ван-тапы',
+          code: 'CSGO-p6EjX-NnfrY-ea7EX-evBaL-HOkTL',
+          specs: 'Ультра-компактный с плотным зазором · Голубой',
+          cfg: { size: 1.0, gap: -4.0, thick: 0.5, alpha: 255, dot: false, outline: false, tstyle: false, recoil: false, rgb: [0, 255, 255] }
+        },
+        {
+          name: 's1mple',
+          role: 'AWP / Рифл',
+          code: 'CSGO-Szdm6-DMpG7-tQ33i-c6YTS-o2OtQ',
+          specs: 'Классический с точкой · Отлично под хедшоты',
+          cfg: { size: 1.5, gap: -2.0, thick: 0.5, alpha: 255, dot: true, outline: false, tstyle: false, recoil: false, rgb: [0, 255, 255] }
+        },
+        {
+          name: 'ropz',
+          role: 'Люркер · Идеальный контроль спрея',
+          code: 'CSGO-qUwva-wZeXs-uK5dJ-3OHq2-WsdqA',
+          specs: 'Тонкий зелёный под Full HD 1920×1080',
+          cfg: { size: 2.0, gap: -3.0, thick: 0.5, alpha: 255, dot: false, outline: false, tstyle: false, recoil: false, rgb: [0, 255, 145] }
+        },
+        {
+          name: 'Точка с обводкой (HS)',
+          role: 'Универсальный пресет для тапов',
+          code: 'Через кнопку «Примерить» → консоль',
+          specs: 'Максимальный контраст на ярком песке Dust2 и Mirage',
+          cfg: { size: 0, gap: -4, thick: 1.0, alpha: 255, dot: true, outline: true, tstyle: false, recoil: false, rgb: [0, 255, 255] }
+        },
+        {
+          name: 'Контрастный белый (Обводка)',
+          role: 'Не теряется ни на одном фоне',
+          code: 'Через кнопку «Примерить» → консоль',
+          specs: 'Тонкие белые линии + чёрная обводка 1px',
+          cfg: { size: 2.5, gap: -2.0, thick: 0.5, alpha: 255, dot: false, outline: true, tstyle: false, recoil: false, rgb: [255, 255, 255] }
+        }
+      ];
+
+      const state = {
+        size: 2,
+        gap: -3,
+        thick: 0.5,
+        alpha: 255,
+        dot: false,
+        outline: false,
+        tstyle: false,
+        recoil: false,
+        rgb: [0, 255, 145],
+        bg: 'dust'
+      };
+
+      const canvas = document.getElementById('crosshairCanvas');
+      const ctx = canvas.getContext('2d');
+      const consoleOutput = document.getElementById('consoleOutput');
+      const presetIndicator = document.getElementById('presetIndicator');
+
+      const els = {
+        size: document.getElementById('size'),
+        gap: document.getElementById('gap'),
+        thick: document.getElementById('thick'),
+        alpha: document.getElementById('alpha'),
+        dot: document.getElementById('dot'),
+        outline: document.getElementById('outline'),
+        tstyle: document.getElementById('tstyle'),
+        recoil: document.getElementById('recoil'),
+        vSize: document.getElementById('vSize'),
+        vGap: document.getElementById('vGap'),
+        vThick: document.getElementById('vThick'),
+        vAlpha: document.getElementById('vAlpha')
+      };
+
+      function drawBackground() {
+        const w = canvas.width, h = canvas.height;
+        if (state.bg === 'dust') {
+          const g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, '#c8b38c');
+          g.addColorStop(0.55, '#b69868');
+          g.addColorStop(1, '#856c47');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          // Silhouette of a wall & doorway
+          ctx.fillStyle = '#997c52';
+          ctx.fillRect(0, h * 0.25, w * 0.34, h * 0.75);
+          ctx.fillStyle = '#4c3f30';
+          ctx.fillRect(w * 0.44, h * 0.32, w * 0.12, h * 0.48);
+        } else if (state.bg === 'dark') {
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, '#181e27');
+          g.addColorStop(1, '#0e1217');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#232b37';
+          ctx.fillRect(w * 0.32, h * 0.2, w * 0.36, h * 0.65);
+        } else if (state.bg === 'sky') {
+          const g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, '#9bd1f5');
+          g.addColorStop(1, '#eef7fc');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+        } else {
+          ctx.fillStyle = '#1c222b';
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+          ctx.lineWidth = 1;
+          for (let x = 0; x < w; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+          for (let y = 0; y < h; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+        }
+
+        // Subtle head-level target circle behind center to judge scale
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, 16, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(20, 24, 30, 0.26)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      function drawCrosshair() {
+        drawBackground();
+        const cx = Math.round(canvas.width / 2);
+        const cy = Math.round(canvas.height / 2);
+        const scale = 2.6;
+        const len = Math.max(0, state.size * scale * 2.2);
+        const thick = Math.max(1.5, state.thick * scale * 1.4);
+        const gap = Math.max(0, (state.gap + 5) * scale * 1.15);
+        const [r, g, b] = state.rgb;
+        const a = (state.alpha / 255).toFixed(2);
+
+        function drawRect(x, y, w, h) {
+          if (state.outline) {
+            ctx.fillStyle = `rgba(0,0,0,${Math.min(1, state.alpha / 255)})`;
+            ctx.fillRect(x - 1.5, y - 1.5, w + 3, h + 3);
+          }
+          ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
+          ctx.fillRect(x, y, w, h);
+        }
+
+        if (len > 0) {
+          // Left & Right
+          drawRect(cx - gap - len, cy - thick / 2, len, thick);
+          drawRect(cx + gap, cy - thick / 2, len, thick);
+          // Bottom
+          drawRect(cx - thick / 2, cy + gap, thick, len);
+          // Top (unless T-style)
+          if (!state.tstyle) {
+            drawRect(cx - thick / 2, cy - gap - len, thick, len);
+          }
+        }
+        if (state.dot) {
+          drawRect(cx - thick / 2, cy - thick / 2, thick, thick);
+        }
+      }
+
+      function buildCommands() {
+        const [r, g, b] = state.rgb;
+        const cmds = [
+          'cl_crosshairstyle 4',
+          `cl_crosshairsize ${state.size}`,
+          `cl_crosshairgap ${state.gap}`,
+          `cl_crosshairthickness ${state.thick}`,
+          `cl_crosshairalpha ${state.alpha}`,
+          'cl_crosshairusealpha 1',
+          `cl_crosshairdot ${state.dot ? 1 : 0}`,
+          `cl_crosshair_drawoutline ${state.outline ? 1 : 0}`,
+          'cl_crosshair_outlinethickness 1',
+          `cl_crosshair_t ${state.tstyle ? 1 : 0}`,
+          `cl_crosshair_recoil ${state.recoil ? 1 : 0}`,
+          'cl_crosshaircolor 5',
+          `cl_crosshaircolor_r ${r}`,
+          `cl_crosshaircolor_g ${g}`,
+          `cl_crosshaircolor_b ${b}`
+        ];
+        consoleOutput.textContent = cmds.join('; ');
+        return cmds;
+      }
+
+      function syncUI() {
+        els.size.value = state.size;
+        els.gap.value = state.gap;
+        els.thick.value = state.thick;
+        els.alpha.value = state.alpha;
+        els.dot.checked = state.dot;
+        els.outline.checked = state.outline;
+        els.tstyle.checked = state.tstyle;
+        els.recoil.checked = state.recoil;
+        els.vSize.textContent = Number(state.size).toFixed(1);
+        els.vGap.textContent = Number(state.gap).toFixed(1);
+        els.vThick.textContent = Number(state.thick).toFixed(1);
+        els.vAlpha.textContent = state.alpha;
+
+        const rgbStr = state.rgb.join(',');
+        document.querySelectorAll('.swatch').forEach(sw => {
+          sw.setAttribute('aria-pressed', String(sw.dataset.color === rgbStr));
+        });
+
+        drawCrosshair();
+        buildCommands();
+      }
+
+      ['size', 'gap', 'thick', 'alpha'].forEach(key => {
+        els[key].addEventListener('input', () => {
+          state[key] = Number(els[key].value);
+          presetIndicator.textContent = 'Свой пресет';
+          syncUI();
+        });
+      });
+
+      ['dot', 'outline', 'tstyle', 'recoil'].forEach(key => {
+        els[key].addEventListener('change', () => {
+          state[key] = els[key].checked;
+          presetIndicator.textContent = 'Свой пресет';
+          syncUI();
+        });
+      });
+
+      document.querySelectorAll('.swatch').forEach(sw => {
+        sw.addEventListener('click', () => {
+          state.rgb = sw.dataset.color.split(',').map(Number);
+          presetIndicator.textContent = 'Свой пресет';
+          syncUI();
+        });
+      });
+
+      document.querySelectorAll('.chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.bg = btn.dataset.bg;
+          document.querySelectorAll('.chip-btn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+          drawCrosshair();
+        });
+      });
+
+      async function copyHelper(text, btn, orig) {
+        try { await navigator.clipboard.writeText(text); } catch {
+          const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
+        }
+        btn.classList.add('is-ok');
+        btn.textContent = 'Скопировано';
+        setTimeout(() => { btn.classList.remove('is-ok'); btn.textContent = orig; }, 1600);
+      }
+
+      document.getElementById('copyConsoleBtn').addEventListener('click', function () {
+        copyHelper(consoleOutput.textContent, this, 'Скопировать в консоль');
+      });
+
+      document.getElementById('downloadCfgBtn').addEventListener('click', function () {
+        const lines = ['// CS2 Crosshair Config', ...buildCommands(), 'host_writeconfig', 'echo "=== CROSSHAIR LOADED ==="'];
+        const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'crosshair.cfg';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        this.classList.add('is-ok');
+        this.textContent = 'Скачано';
+        setTimeout(() => { this.classList.remove('is-ok'); this.textContent = 'Скачать crosshair.cfg'; }, 1800);
+      });
+
+      // Render pro cards
+      const proGrid = document.getElementById('proGrid');
+      pros.forEach((p, idx) => {
+        const card = document.createElement('article');
+        card.className = 'pro-card';
+        const hasShareCode = p.code.startsWith('CSGO-');
+        card.innerHTML = `
+          <div class="pro-top">
+            <span class="pro-name">${p.name}</span>
+            <span class="pro-role">${p.role}</span>
+          </div>
+          <div class="pro-specs">${p.specs}</div>
+          <div class="pro-code">${p.code}</div>
+          <div class="pro-actions">
+            <button type="button" class="btn btn-primary" data-apply="${idx}">Примерить</button>
+            ${hasShareCode ? `<button type="button" class="btn" data-copycode="${idx}">Скопировать код</button>` : ''}
+          </div>
+        `;
+        proGrid.appendChild(card);
+      });
+
+      proGrid.addEventListener('click', e => {
+        const applyBtn = e.target.closest('[data-apply]');
+        if (applyBtn) {
+          const p = pros[Number(applyBtn.dataset.apply)];
+          Object.assign(state, p.cfg, { rgb: [...p.cfg.rgb] });
+          presetIndicator.textContent = `Пресет: ${p.name}`;
+          document.querySelectorAll('.pro-card').forEach(c => c.classList.remove('is-active'));
+          applyBtn.closest('.pro-card').classList.add('is-active');
+          syncUI();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        const copyBtn = e.target.closest('[data-copycode]');
+        if (copyBtn) {
+          const p = pros[Number(copyBtn.dataset.copycode)];
+          copyHelper(p.code, copyBtn, 'Скопировать код');
+        }
+      });
+
+      syncUI();
+    })();
+  </script>
+</body>
+</html>
