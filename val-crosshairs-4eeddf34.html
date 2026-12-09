@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>VALORANT — База про-прицелов и визуальный конструктор</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tektur:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #0f1923;
+  --surface: #16222f;
+  --inset: #0a1118;
+  --border: #263647;
+  --border-hi: #3a4f66;
+  --ink: #ece8e1;
+  --muted: #98a8b8;
+  --dim: #67798b;
+  --red: #ff4655;
+  --red-soft: rgba(255, 70, 85, 0.14);
+  --red-border: rgba(255, 70, 85, 0.45);
+  --teal: #3fd2c7;
+  --teal-soft: rgba(63, 210, 199, 0.13);
+  --ok: #3ec982;
+  --ok-soft: rgba(62, 201, 130, 0.14);
+  --gold: #f0b24a;
+  --font-d: 'Tektur', 'Segoe UI', system-ui, sans-serif;
+  --font-b: 'Golos Text', 'Segoe UI', system-ui, sans-serif;
+  --font-m: 'JetBrains Mono', Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); font-family: var(--font-b); font-size: 16px; line-height: 1.55; }
+body {
+  margin: 0; min-height: 100vh;
+  background: radial-gradient(840px 380px at 88% -8%, rgba(255,70,85,0.11), transparent 60%),
+              radial-gradient(640px 340px at 10% 10%, rgba(63,210,199,0.06), transparent 60%), var(--bg);
+}
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
+.hero {
+  border-bottom: 1px solid var(--border); padding: 34px 0 28px;
+  background-image: linear-gradient(to right, rgba(255,255,255,0.022) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(255,255,255,0.022) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.tag {
+  display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 3px;
+  background: var(--red-soft); border: 1px solid var(--red-border); color: var(--red);
+  font-size: 13px; font-weight: 600; margin-bottom: 12px;
+}
+h1 { margin: 0 0 10px; font-family: var(--font-d); font-size: clamp(25px, 3.6vw, 39px); line-height: 1.14; max-width: 24ch; }
+.lead { margin: 0; color: var(--muted); max-width: 64ch; }
+main { padding: 28px 0 54px; display: flex; flex-direction: column; gap: 22px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 22px 24px; }
+h2 { margin: 0 0 14px; font-family: var(--font-d); font-size: 20px; }
+h3 { margin: 0 0 8px; font-family: var(--font-d); font-size: 16.5px; color: var(--red); }
+p { margin: 0 0 12px; color: var(--muted); }
+p:last-child { margin-bottom: 0; }
+strong { color: var(--ink); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+.card { background: var(--inset); border: 1px solid var(--border); border-radius: 5px; padding: 15px 16px; }
+.btn {
+  appearance: none; border: 1px solid var(--border-hi); background: #1e2d3e; color: var(--ink);
+  padding: 8px 14px; border-radius: 4px; font-family: var(--font-b); font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--red-border); }
+.btn-p { background: var(--red); border-color: var(--red); color: #fff; }
+.btn.ok { background: var(--ok-soft); border-color: rgba(62,201,130,0.5); color: var(--ok); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.tab {
+  appearance: none; background: transparent; border: 0; border-bottom: 2px solid transparent;
+  padding: 8px 13px; color: var(--muted); font-family: var(--font-b); font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: -1px;
+}
+.tab[aria-selected="true"], .tab.active { color: var(--red); border-bottom-color: var(--red); }
+.chip {
+  appearance: none; background: var(--inset); border: 1px solid var(--border); color: var(--muted);
+  padding: 7px 12px; border-radius: 4px; font-family: var(--font-b); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.chip[aria-pressed="true"], .chip.active { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; padding: 9px 10px; font-size: 12.5px; color: var(--dim); border-bottom: 1px solid var(--border); }
+td { padding: 10px; border-bottom: 1px solid rgba(38,54,71,0.65); color: var(--muted); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 12.5px; font-weight: 600; background: var(--inset); border: 1px solid var(--border-hi); color: var(--ink); }
+.pill.hi { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+.pill.ok { background: var(--ok-soft); border-color: rgba(62,201,130,0.45); color: var(--ok); }
+.code {
+  background: var(--inset); border: 1px solid var(--border); border-radius: 5px; padding: 12px 14px;
+  font-family: var(--font-m); font-size: 13px; color: #f4d3a1; overflow-x: auto; white-space: pre-wrap; word-break: break-all;
+}
+.check-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; background: var(--inset);
+  border: 1px solid var(--border); border-radius: 4px; cursor: pointer; margin-bottom: 8px; font-size: 14px; color: var(--muted);
+}
+.check-item input { accent-color: var(--red); width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; }
+.check-item:has(input:checked) { border-color: rgba(62,201,130,0.45); }
+.metric { background: var(--inset); border: 1px solid var(--border); border-radius: 5px; padding: 13px 15px; }
+.metric span { display: block; font-size: 12.5px; color: var(--dim); }
+.metric strong { font-family: var(--font-d); font-size: 23px; color: var(--red); }
+input[type="number"], select {
+  background: var(--inset); border: 1px solid var(--border-hi); border-radius: 4px;
+  color: var(--ink); padding: 9px 11px; font-family: var(--font-m); font-size: 14px; width: 100%;
+}
+input[type="range"] { width: 100%; accent-color: var(--red); }
+footer { border-top: 1px solid var(--border); padding: 20px 0 34px; color: var(--dim); font-size: 13.5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .wrap { padding: 0 15px; } .panel { padding: 18px 15px; } }
+</style>
+</head>
+<body>
+  <header class="hero"><div class="wrap">
+    <div class="tag">VALORANT · Про-прицелы</div>
+    <h1>Про-прицелы и визуальный конструктор VALORANT</h1>
+    <p class="lead">Примерьте прицелы TenZ, Demon1, Aspas, Chronicle, Alfajer и Derke на разных фонах карты или соберите свой — с готовым кодом импорта для Valorant.</p>
+  </div></header>
+  <main class="wrap">
+    <section class="grid-2">
+      <div class="panel">
+        <h2>Живой предпросмотр (<span id="prName" style="color:var(--red);">TenZ</span>)</h2>
+        <canvas id="cv" width="640" height="360" style="width:100%;border-radius:4px;border:1px solid var(--border-hi);display:block;margin-bottom:10px;"></canvas>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+          <button class="chip active" data-bg="ascent">Светлая стена Ascent</button>
+          <button class="chip" data-bg="dark">Тёмный угол Bind</button>
+          <button class="chip" data-bg="sky">Яркое небо</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:13px;color:var(--muted);">Код импорта Valorant (Настройки → Прицел → Импорт профиля):</span>
+          <button class="btn btn-p" id="cpCode">Скопировать код</button>
+        </div>
+        <div class="code" id="codeOut"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Настройка прицела</h2>
+        <div class="grid-2" style="gap:12px;">
+          <label>Длина линий: <strong id="vL">4</strong><input type="range" id="sL" min="0" max="10" step="1" value="4" /></label>
+          <label>Толщина: <strong id="vT">2</strong><input type="range" id="sT" min="1" max="5" step="1" value="2" /></label>
+          <label>Отступ (Offset): <strong id="vO">2</strong><input type="range" id="sO" min="0" max="8" step="1" value="2" /></label>
+          <label>Прозрачность: <strong id="vA">1.0</strong><input type="range" id="sA" min="0.3" max="1" step="0.1" value="1" /></label>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin:14px 0;">
+          <label style="cursor:pointer;"><input type="checkbox" id="cDot" /> Точка в центре</label>
+          <label style="cursor:pointer;"><input type="checkbox" id="cOut" /> Чёрная обводка</label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span style="font-size:13.5px;color:var(--muted);">Цвет:</span>
+          <button class="chip active" data-col="5,#00ffff">Голубой (Cyan)</button>
+          <button class="chip" data-col="0,#ffffff">Белый</button>
+          <button class="chip" data-col="1,#00ff55">Зелёный</button>
+          <button class="chip" data-col="4,#ffe600">Жёлтый</button>
+          <button class="chip" data-col="7,#ff3b4e">Красный</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Пресеты про-игроков VALORANT</h2>
+      <div class="grid-3" id="proList"></div>
+    </section>
+    </main>
+  <footer class="wrap">
+    <span>Спасибо за покупку! Если возникнут вопросы — напишите в чат заказа на FunPay.</span>
+    <span>Не забудьте подтвердить заказ после проверки.</span>
+  </footer>
+  <script>
+    const pros = [
+      {n:'TenZ', r:'Классика Cyan 1-4-2-2', l:4, t:2, o:2, a:1, dot:false, out:false, c:'5', hex:'#00ffff', code:'0;s;1;P;c;5;h;0;m;1;0l;4;0o;2;0a;1;0f;0;1b;0;S;c;4;o;1'},
+      {n:'Demon1', r:'Ультра-точка для ван-тапов', l:0, t:2, o:0, a:1, dot:true, out:true, c:'0', hex:'#ffffff', code:'0;s;1;P;o;1;d;1;f;0;0b;0;1b;0;S;c;0;s;0.6;o;1'},
+      {n:'Aspas', r:'Маленький белый без обводки', l:3, t:2, o:2, a:1, dot:false, out:false, c:'0', hex:'#ffffff', code:'0;P;c;5;o;1;d;1;z;3;f;0;0b;0;1b;0'},
+      {n:'Chronicle', r:'Чёткий зелёный с обводкой', l:3, t:2, o:2, a:1, dot:false, out:true, c:'1', hex:'#00ff55', code:'0;P;c;1;o;1;0l;3;0o;2;0a;1;0f;0;1b;0'},
+      {n:'Alfajer', r:'Компактный Cyan с точкой', l:2, t:2, o:1, a:1, dot:true, out:false, c:'5', hex:'#00ffff', code:'0;s;1;P;c;5;o;1;d;1;z;3;0b;0;1b;0'},
+      {n:'Derke', r:'Белый компакт 1-3-1-2', l:3, t:1, o:2, a:1, dot:false, out:true, c:'0', hex:'#ffffff', code:'0;s;1;P;u;FFA500FF;o;1;d;1;f;0;s;0;0b;0;1t;0;1l;1;1o;0;1a;1;1m;0;1f;0'}
+    ];
+    const st = {l:4,t:2,o:2,a:1,dot:false,out:false,c:'5',hex:'#00ffff',bg:'ascent',customCode:pros[0].code};
+    const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+    function genCode(){
+      return `0;P;c;${st.c};h;${st.out?1:0};o;${st.out?1:0};d;${st.dot?1:0};z;${st.t};0t;${st.t};0l;${st.l};0o;${st.o};0a;${st.a};0f;0;1b;0`;
+    }
+    function draw(){
+      const w=cv.width, h=cv.height;
+      ctx.fillStyle = st.bg==='ascent'?'#cfc5b4':(st.bg==='dark'?'#151c24':'#95cdf2');
+      ctx.fillRect(0,0,w,h);
+      if(st.bg==='ascent'){ctx.fillStyle='#9b8c76';ctx.fillRect(0,h*0.2,w*0.3,h*0.8);ctx.fillStyle='#5c5042';ctx.fillRect(w*0.44,h*0.3,w*0.12,h*0.5);}
+      const cx=w/2, cy=h/2, sc=3, len=st.l*sc, th=st.t*sc, off=st.o*sc;
+      ctx.globalAlpha = st.a;
+      const box=(x,y,bw,bh)=>{if(st.out){ctx.fillStyle='#000';ctx.fillRect(x-1.5,y-1.5,bw+3,bh+3);}ctx.fillStyle=st.hex;ctx.fillRect(x,y,bw,bh);};
+      if(len>0){box(cx-off-len,cy-th/2,len,th);box(cx+off,cy-th/2,len,th);box(cx-th/2,cy-off-len,th,len);box(cx-th/2,cy+off,th,len);}
+      if(st.dot){box(cx-th/2,cy-th/2,th,th);}
+      ctx.globalAlpha = 1;
+      document.getElementById('codeOut').textContent = st.customCode || genCode();
+      document.getElementById('vL').textContent=st.l; document.getElementById('vT').textContent=st.t;
+      document.getElementById('vO').textContent=st.o; document.getElementById('vA').textContent=st.a;
+    }
+    ['sL','sT','sO','sA'].forEach((id,i)=>{const k=['l','t','o','a'][i];document.getElementById(id).oninput=e=>{st[k]=Number(e.target.value);st.customCode='';document.getElementById('prName').textContent='Свой';draw();};});
+    document.getElementById('cDot').onchange=e=>{st.dot=e.target.checked;st.customCode='';draw();};
+    document.getElementById('cOut').onchange=e=>{st.out=e.target.checked;st.customCode='';draw();};
+    document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{const [c,h]=b.dataset.col.split(',');st.c=c;st.hex=h;st.customCode='';document.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('active',x===b));draw();});
+    document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{st.bg=b.dataset.bg;document.querySelectorAll('[data-bg]').forEach(x=>x.classList.toggle('active',x===b));draw();});
+    document.getElementById('proList').innerHTML = pros.map((p,i)=>`<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong>${p.n}</strong><span style="font-size:12px;color:var(--dim);">${p.r}</span></div><div class="code" style="font-size:11.5px;margin-bottom:10px;">${p.code}</div><button class="btn btn-p" data-ap="${i}">Примерить</button></div>`).join('');
+    document.getElementById('proList').onclick=e=>{const b=e.target.closest('[data-ap]');if(!b)return;const p=pros[b.dataset.ap];Object.assign(st,{l:p.l,t:p.t,o:p.o,a:p.a,dot:p.dot,out:p.out,c:p.c,hex:p.hex,customCode:p.code});document.getElementById('sL').value=p.l;document.getElementById('sT').value=p.t;document.getElementById('sO').value=p.o;document.getElementById('sA').value=p.a;document.getElementById('cDot').checked=p.dot;document.getElementById('cOut').checked=p.out;document.getElementById('prName').textContent=p.n;draw();window.scrollTo({top:0,behavior:'smooth'});};
+    document.getElementById('cpCode').onclick=function(){navigator.clipboard.writeText(document.getElementById('codeOut').textContent).catch(()=>{});this.classList.add('ok');this.textContent='Скопировано';setTimeout(()=>{this.classList.remove('ok');this.textContent='Скопировать код';},1600);};
+    draw();
+    </script>
+</body>
+</html>
