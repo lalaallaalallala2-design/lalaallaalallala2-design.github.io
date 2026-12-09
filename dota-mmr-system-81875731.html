@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>DOTA 2 — Система поднятия MMR (1000 → 5000+)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tektur:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #111014;
+  --surface: #19171e;
+  --inset: #0c0b0e;
+  --border: #2c2834;
+  --border-hi: #423b4f;
+  --ink: #f0ece4;
+  --muted: #a39cac;
+  --dim: #736c7d;
+  --crimson: #d64531;
+  --crimson-soft: rgba(214, 69, 49, 0.14);
+  --crimson-border: rgba(214, 69, 49, 0.45);
+  --gold: #d9a44a;
+  --gold-soft: rgba(217, 164, 74, 0.14);
+  --gold-border: rgba(217, 164, 74, 0.44);
+  --ok: #46c47e;
+  --ok-soft: rgba(70, 196, 126, 0.14);
+  --font-d: 'Tektur', 'Segoe UI', system-ui, sans-serif;
+  --font-b: 'Golos Text', 'Segoe UI', system-ui, sans-serif;
+  --font-m: 'JetBrains Mono', Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); font-family: var(--font-b); font-size: 16px; line-height: 1.55; }
+body {
+  margin: 0; min-height: 100vh;
+  background: radial-gradient(840px 380px at 86% -8%, rgba(214,69,49,0.11), transparent 60%),
+              radial-gradient(660px 340px at 12% 10%, rgba(217,164,74,0.08), transparent 60%), var(--bg);
+}
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
+.hero { border-bottom: 1px solid var(--border); padding: 34px 0 28px; }
+.tag {
+  display: inline-flex; padding: 4px 10px; border-radius: 3px;
+  background: var(--gold-soft); border: 1px solid var(--gold-border); color: var(--gold);
+  font-size: 13px; font-weight: 600; margin-bottom: 12px;
+}
+h1 { margin: 0 0 10px; font-family: var(--font-d); font-size: clamp(25px, 3.6vw, 39px); line-height: 1.14; max-width: 24ch; }
+.lead { margin: 0; color: var(--muted); max-width: 64ch; }
+main { padding: 28px 0 54px; display: flex; flex-direction: column; gap: 22px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 22px 24px; }
+h2 { margin: 0 0 14px; font-family: var(--font-d); font-size: 20px; }
+h3 { margin: 0 0 8px; font-family: var(--font-d); font-size: 16.5px; color: var(--gold); }
+p { margin: 0 0 12px; color: var(--muted); }
+p:last-child { margin-bottom: 0; }
+strong { color: var(--ink); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 14px; }
+.card { background: var(--inset); border: 1px solid var(--border); border-radius: 5px; padding: 15px 16px; }
+.btn {
+  appearance: none; border: 1px solid var(--border-hi); background: #26222f; color: var(--ink);
+  padding: 8px 14px; border-radius: 4px; font-family: var(--font-b); font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.btn-p { background: var(--gold); border-color: var(--gold); color: #111014; }
+.btn.ok { background: var(--ok-soft); border-color: rgba(70,196,126,0.5); color: var(--ok); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.tab {
+  appearance: none; background: transparent; border: 0; border-bottom: 2px solid transparent;
+  padding: 8px 13px; color: var(--muted); font-family: var(--font-b); font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: -1px;
+}
+.tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+.chip {
+  appearance: none; background: var(--inset); border: 1px solid var(--border); color: var(--muted);
+  padding: 7px 12px; border-radius: 4px; font-family: var(--font-b); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.chip.active { background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; padding: 9px 10px; font-size: 12.5px; color: var(--dim); border-bottom: 1px solid var(--border); }
+td { padding: 10px; border-bottom: 1px solid rgba(44,40,52,0.7); color: var(--muted); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 12.5px; font-weight: 600; background: var(--inset); border: 1px solid var(--border-hi); color: var(--ink); }
+.pill.hi { background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold); }
+.code {
+  background: var(--inset); border: 1px solid var(--border); border-radius: 5px; padding: 12px 14px;
+  font-family: var(--font-m); font-size: 13px; color: #f4d3a1; overflow-x: auto; white-space: pre-wrap;
+}
+.check-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; background: var(--inset);
+  border: 1px solid var(--border); border-radius: 4px; cursor: pointer; margin-bottom: 8px; font-size: 14px; color: var(--muted);
+}
+.check-item input { accent-color: var(--gold); width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; }
+.metric { background: var(--inset); border: 1px solid var(--border); border-radius: 5px; padding: 13px 15px; }
+.metric span { display: block; font-size: 12.5px; color: var(--dim); }
+.metric strong { font-family: var(--font-d); font-size: 22px; color: var(--gold); }
+input[type="number"], input[type="text"], select {
+  background: var(--inset); border: 1px solid var(--border-hi); border-radius: 4px;
+  color: var(--ink); padding: 9px 11px; font-family: var(--font-m); font-size: 14px; width: 100%;
+}
+input[type="range"] { width: 100%; accent-color: var(--gold); }
+footer { border-top: 1px solid var(--border); padding: 20px 0 34px; color: var(--dim); font-size: 13.5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .wrap { padding: 0 15px; } .panel { padding: 18px 15px; } }
+</style>
+</head>
+<body>
+  <header class="hero"><div class="wrap">
+    <div class="tag">DOTA 2 · Обучение и Макро</div>
+    <h1>Система поднятия MMR в DOTA 2: от 1000 до 5000+</h1>
+    <p class="lead">Выберите свою роль — получите чёткий план действий на раннюю, среднюю и позднюю стадии игры, узкий пул героев и контрольные метрики победы.</p>
+  </div></header>
+  <main class="wrap">
+    <section class="panel">
+      <h2>1. План игры по вашей позиции</h2>
+      <div class="tabs" id="rTabs">
+        <button class="tab active" data-r="1">Поз. 1 (Керри)</button>
+        <button class="tab" data-r="2">Поз. 2 (Мидер)</button>
+        <button class="tab" data-r="3">Поз. 3 (Оффлейн)</button>
+        <button class="tab" data-r="4">Поз. 4 / 5 (Саппорт)</button>
+      </div>
+      <div id="rBody"></div>
+    </section>
+
+    <section class="panel">
+      <h2>2. Чеклист стабильного роста MMR (5 правил)</h2>
+      <label class="check-item"><input type="checkbox" /><div><strong>Узкий пул: 3–4 сильных героя</strong> на одну роль. На 200+ играх на герое вы начинаете смотреть на карту вместо кнопок.</div></label>
+      <label class="check-item"><input type="checkbox" /><div><strong>Приоритет объектов:</strong> выиграли драку → сразу ломайте вышку, забирайте Рошана или Терзателя, не уходите просто в свой лес.</div></label>
+      <label class="check-item"><input type="checkbox" /><div><strong>Всегда носите 2 ТП и не тратьте ТП впустую:</strong> телепорт на базу пешком экономит спасение союзника или отпуш пачки под вышкой.</div></label>
+      <label class="check-item"><input type="checkbox" /><div><strong>Не бойтесь покупать BKB вовремя:</strong> мёртвый герой с 6 слотами наносит 0 урона.</div></label>
+      <label class="check-item"><input type="checkbox" /><div><strong>Мут токсиков на 1-й секунде:</strong> споры в чате отнимают фокус от мини-карты и таймингов.</div></label>
+    </section>
+    </main>
+  <footer class="wrap">
+    <span>Спасибо за покупку! Если возникнут вопросы — напишите в чат заказа на FunPay.</span>
+    <span>Не забудьте подтвердить заказ после проверки.</span>
+  </footer>
+  <script>
+    const roles={
+      '1':{early:'0–10 мин: Цель 50+ ластхитов, не умирайте за дальнего крипа. Просите саппорта делать отвод при запушенной линии, к 6–7 минуте переходите в паттерн «линия + 2 лагеря леса».',mid:'10–25 мин: Фармите на безопасной стороне карты, подключайтесь к дракам ТОЛЬКО под свой ключевой слот/ульт и под вышкой. Цель: 180+ крипов к 20-й минуте.',late:'25+ мин: Не показывайтесь в одиночку на вражеской половине без байбека. Забирайте Аегис перед заходом на хайграунд (ХГ)!'},
+      '2':{early:'0–10 мин: Контроль рун воды (2:00, 4:00) и руны активации (6:00). На :40 секунде пушите пачку под вражескую вышку, чтобы свободно забрать руну или стакнуть лагерь.',mid:'10–25 мин: Задаёте темп! С руной ускорения/ДД/невидимости сразу смещайтесь на сайд-лайн и забирайте вышку Т1.',late:'25+ мин: Фокус ключевой цели врага (саппорта с сейвом или тонкого кора), контролируйте позицию в драке.'},
+      '3':{early:'0–10 мин: Мешаете вражескому керри бить крипов, тянете крипов за вышку при тяжёлой линии, забираете Лотосы на 3:00 и 6:00.',mid:'10–25 мин: Покупаете командную ауру (Pipe / Crimson) или быстрый Blink + инициацию — ломаете Т1 врага и захватываете их лес.',late:'25+ мин: Начинаете драки по вижну, принимаете первый урон и сбиваете ключевые касты врага.'},
+      '4':{early:'0–10 мин: Блокируйте вражеский лагерь сентрём, разблокируйте свой, забирайте Лотосы каждые 3 мин и Руну Мудрости ровно на 7:00!',mid:'10–25 мин: Ставьте смок-ганги, обновляйте обсы на возвышенностях вокруг целей (Т2 / Рошан), покупайте Glimmer / Force Staff / Solar Crest.',late:'25+ мин: Стоите в тени за спиной коров — ваша задача выдать 2 круга скиллов и спасти кора сейв-предметом.'}
+    };
+    function show(r){const d=roles[r];document.getElementById('rBody').innerHTML=`<div class="grid-3"><div class="card"><h3>Ранняя игра</h3><p>${d.early}</p></div><div class="card"><h3>Мидгейм</h3><p>${d.mid}</p></div><div class="card"><h3>Лейтгейм</h3><p>${d.late}</p></div></div>`;}
+    document.querySelectorAll('#rTabs .tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('#rTabs .tab').forEach(x=>x.classList.toggle('active',x===t));show(t.dataset.r);});
+    show('1');
+    </script>
+</body>
+</html>
