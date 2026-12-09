@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>CS2 — Про-бинды и конфиг тренировочного сервера (practice.cfg)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tektur:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #10141a;
+      --bg-surface: #171d26;
+      --bg-inset: #0b0e13;
+      --border: #263140;
+      --border-strong: #37465b;
+      --ink-primary: #eef2f7;
+      --ink-secondary: #97a6b9;
+      --ink-muted: #6c7a8d;
+      --gold: #e5a038;
+      --gold-soft: rgba(229, 160, 56, 0.14);
+      --gold-border: rgba(229, 160, 56, 0.44);
+      --ct-blue: #4ea1f3;
+      --ct-soft: rgba(78, 161, 243, 0.13);
+      --ok: #3ec982;
+      --ok-soft: rgba(62, 201, 130, 0.14);
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --font-display: 'Tektur', 'Segoe UI', system-ui, sans-serif;
+      --font-body: 'Golos Text', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--bg-canvas); color: var(--ink-primary); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+    body {
+      margin: 0; min-height: 100vh;
+      background:
+        radial-gradient(760px 360px at 85% -8%, rgba(229, 160, 56, 0.08), transparent 60%),
+        radial-gradient(640px 340px at 12% 8%, rgba(78, 161, 243, 0.07), transparent 60%),
+        var(--bg-canvas);
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .hero-band {
+      border-bottom: 1px solid var(--border);
+      padding: 36px 0 30px;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.022) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px;
+      border-radius: var(--radius-sm); background: var(--gold-soft); border: 1px solid var(--gold-border);
+      color: var(--gold); font-size: 13px; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 10px; font-family: var(--font-display); font-size: clamp(26px, 3.8vw, 40px); line-height: 1.14; max-width: 24ch; }
+    .lead { margin: 0; color: var(--ink-secondary); max-width: 64ch; }
+
+    .main-stack { display: flex; flex-direction: column; gap: 28px; padding: 30px 0 54px; }
+    .panel { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px 26px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+    h2 { margin: 0; font-family: var(--font-display); font-size: 21px; }
+    .sub-hint { font-size: 13.5px; color: var(--ink-secondary); }
+
+    .bind-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    .bind-table th { text-align: left; padding: 9px 10px; font-size: 12.5px; color: var(--ink-muted); border-bottom: 1px solid var(--border); }
+    .bind-table td { padding: 10px; border-bottom: 1px solid rgba(38,49,64,0.65); vertical-align: middle; font-size: 14px; }
+    .bind-table tr:last-child td { border-bottom: 0; }
+
+    .key-input {
+      width: 112px;
+      padding: 6px 10px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--gold);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .key-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-soft); }
+
+    .switch-cb { accent-color: var(--gold); width: 16px; height: 16px; cursor: pointer; }
+
+    .code-box { background: var(--bg-inset); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; margin-top: 14px; }
+    .code-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02); flex-wrap: wrap; }
+    .code-label { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-secondary); }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      appearance: none; border: 1px solid var(--border-strong); background: #1f2836; color: var(--ink-primary);
+      padding: 7px 13px; border-radius: var(--radius-sm); font-family: var(--font-body); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--gold-border); }
+    .btn-primary { background: var(--gold); border-color: var(--gold); color: #10141a; }
+    .btn.is-ok { background: var(--ok-soft); border-color: rgba(62,201,130,0.5); color: var(--ok); }
+
+    pre { margin: 0; padding: 15px; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.55; color: #dce5f0; }
+    code { font-family: var(--font-mono); font-size: 0.9em; background: var(--bg-inset); border: 1px solid var(--border); padding: 1px 6px; border-radius: 3px; color: #e9c47f; }
+    pre code { background: transparent; border: 0; padding: 0; color: inherit; }
+
+    .callout {
+      padding: 13px 16px; border-radius: var(--radius-sm); border-left: 3px solid var(--ct-blue);
+      background: var(--ct-soft); font-size: 14px; color: var(--ink-secondary); margin-top: 14px;
+    }
+
+    .prac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .prac-card {
+      background: var(--bg-inset); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 12px 14px; font-size: 13.5px; color: var(--ink-secondary);
+    }
+    .prac-card strong { display: block; color: var(--ink-primary); margin-bottom: 4px; font-size: 14px; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 22px 0 36px; color: var(--ink-muted); font-size: 13.5px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    @media (max-width: 680px) {
+      .container { padding: 0 16px; }
+      .panel { padding: 18px 16px; }
+      .bind-table thead { display: none; }
+      .bind-table, .bind-table tbody, .bind-table tr, .bind-table td { display: block; width: 100%; }
+      .bind-table tr { padding: 10px 0; border-bottom: 1px solid var(--border); }
+      .bind-table td { padding: 4px 0; border: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero-band">
+    <div class="container">
+      <div class="badge">Counter-Strike 2 · Бинды и тренировка</div>
+      <h1>Про-бинды и конфиг тренировочного сервера CS2</h1>
+      <p class="lead">
+        Назначьте свои клавиши под гранаты, смену руки, клатч-мут и зум радара — и скачайте сразу два готовых файла: <code>binds.cfg</code> для матчей и <code>practice.cfg</code> для отработки раскидок с камерой траектории гранат.
+      </p>
+    </div>
+  </header>
+
+  <main class="container main-stack">
+    <!-- SECTION 1: BINDS BUILDER -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>1. Конструктор боевых биндов (binds.cfg)</h2>
+        <span class="sub-hint">Впишите любую клавишу CS2 (например <code>v</code>, <code>c</code>, <code>mouse4</code>, <code>alt</code>) и включите нужные строки</span>
+      </div>
+
+      <table class="bind-table">
+        <thead>
+          <tr>
+            <th style="width:42px;">Вкл</th>
+            <th>Действие</th>
+            <th style="width:140px;">Клавиша</th>
+            <th>Зачем это в матче</th>
+          </tr>
+        </thead>
+        <tbody id="bindsTable"></tbody>
+      </table>
+
+      <div class="code-box">
+        <div class="code-bar">
+          <span class="code-label">binds.cfg</span>
+          <div class="btn-group">
+            <button type="button" class="btn" id="copyBindsBtn">Скопировать код</button>
+            <button type="button" class="btn btn-primary" id="downloadBindsBtn">Скачать binds.cfg</button>
+          </div>
+        </div>
+        <pre><code id="bindsOutput"></code></pre>
+      </div>
+
+      <div class="callout">
+        <strong>Как подключить:</strong> закиньте <code>binds.cfg</code> в папку <code>...\Counter-Strike Global Offensive\game\csgo\cfg\</code> и пропишите в консоли <code>exec binds</code> (или добавьте строку <code>exec binds</code> в ваш <code>autoexec.cfg</code>).
+      </div>
+    </section>
+
+    <!-- SECTION 2: PRACTICE SERVER -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>2. Тренировочный сервер для раскидок (practice.cfg)</h2>
+        <span class="sub-hint">Бесконечные гранаты + PiP-окно приземления смоков + повтор последнего броска</span>
+      </div>
+
+      <div class="prac-grid">
+        <div class="prac-card">
+          <strong>Полёт по карте (noclip)</strong>
+          Клавиша <input type="text" class="key-input" id="keyNoclip" value="alt" style="width:74px;padding:3px 6px;" /> — мгновенный полёт сквозь стены к точке приземления гранаты.
+        </div>
+        <div class="prac-card">
+          <strong>Повтор гранаты</strong>
+          Клавиша <input type="text" class="key-input" id="keyRethrow" value="p" style="width:74px;padding:3px 6px;" /> — сервер сам повторит ваш последний бросок (проверка флешек на себе!).
+        </div>
+        <div class="prac-card">
+          <strong>Убрать смок и огонь</strong>
+          Клавиша <input type="text" class="key-input" id="keyClear" value="o" style="width:74px;padding:3px 6px;" /> — мгновенно очищает дым и молотов на карте, не нужно ждать 18 секунд.
+        </div>
+        <div class="prac-card">
+          <strong>Камера гранат Source 2</strong>
+          Включает встроенный предпросмотр <code>sv_grenade_trajectory_prac_pipreview 1</code> и показ попаданий пуль.
+        </div>
+      </div>
+
+      <div class="code-box">
+        <div class="code-bar">
+          <span class="code-label">practice.cfg</span>
+          <div class="btn-group">
+            <button type="button" class="btn" id="copyPracticeBtn">Скопировать код</button>
+            <button type="button" class="btn btn-primary" id="downloadPracticeBtn">Скачать practice.cfg</button>
+          </div>
+        </div>
+        <pre><code id="practiceOutput"></code></pre>
+      </div>
+
+      <div class="callout">
+        <strong>Как запустить тренировку за 5 секунд:</strong> выберите в CS2 режим <em>Тренировка → Соревновательный</em> (или введите в консоли <code>map de_mirage</code>), загрузитесь на карту, откройте консоль (<code>~</code>) и напишите <code>exec practice</code>.
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>Спасибо за покупку! Если какая-то клавиша не срабатывает — напишите в чат заказа на FunPay.</span>
+    <span>Не забудьте подтвердить заказ после проверки.</span>
+  </footer>
+
+  <script>
+    (function () {
+      const bindDefs = [
+        { id: 'flash', enabled: true, name: 'Быстрая флешка', key: 'f', why: 'Моментальный выбор световой гранаты без прокрутки слота 4', gen: k => `bind "${k}" "slot7"` },
+        { id: 'smoke', enabled: true, name: 'Быстрый смок', key: 'c', why: 'Мгновенно достаёт дымовую гранату в тайминг выхода', gen: k => `bind "${k}" "slot8"` },
+        { id: 'molly', enabled: true, name: 'Быстрый молотов / зажигательная', key: 'v', why: 'Быстро останавливает раш на B или выкуривает угол', gen: k => `bind "${k}" "slot10"` },
+        { id: 'he', enabled: true, name: 'Быстрая осколочная (HE)', key: '4', why: 'Прямой выбор осколочной гранаты (для размена и смоков)', gen: k => `bind "${k}" "slot6"` },
+        { id: 'hand', enabled: true, name: 'Смена руки (левая / правая)', key: 'h', why: 'Нативная команда CS2 switchhands — освобождает обзор у углов', gen: k => `bind "${k}" "switchhands"` },
+        { id: 'radar', enabled: true, name: 'Зум радара (близко / вся карта)', key: 'z', why: 'Приближает радар в смоку, чтобы видеть засвеченную бомбу', gen: k => `bind "${k}" "incrementvar cl_radar_scale 0.35 0.85 0.5"` },
+        { id: 'clutch', enabled: true, name: 'Клатч-мут голосового чата', key: 'capslock', why: 'Одним нажатием глушит и возвращает войс тимейтов в 1vX', gen: k => `bind "${k}" "toggle voice_modenable 0 1"` },
+        { id: 'c4', enabled: true, name: 'Безопасный сброс бомбы', key: 'x', why: 'Выкидывает C4 одной кнопкой; без бомбы просто достаёт нож', gen: k => `alias "+dropc4" "slot3; slot5"\nalias "-dropc4" "drop"\nbind "${k}" "+dropc4"` },
+        { id: 'jump', enabled: true, name: 'Прыжок на колёсико вниз', key: 'mwheeldown', why: 'Упрощает бхоп и прыжки на ящики (Mirage окно/шорт)', gen: k => `bind "${k}" "+jump"` }
+      ];
+
+      const tbody = document.getElementById('bindsTable');
+      const bindsOutput = document.getElementById('bindsOutput');
+      const practiceOutput = document.getElementById('practiceOutput');
+
+      function renderTable() {
+        tbody.innerHTML = bindDefs.map((b, i) => `
+          <tr>
+            <td><input type="checkbox" class="switch-cb" data-idx="${i}" ${b.enabled ? 'checked' : ''} /></td>
+            <td><strong>${b.name}</strong></td>
+            <td><input type="text" class="key-input" data-keyidx="${i}" value="${b.key}" /></td>
+            <td style="color:var(--ink-secondary)">${b.why}</td>
+          </tr>
+        `).join('');
+      }
+
+      function updateBindsCode() {
+        const lines = ['// CS2 Pro Binds — сгенерировано для Source 2'];
+        bindDefs.forEach(b => {
+          if (b.enabled && b.key.trim()) {
+            lines.push(`// ${b.name}\n${b.gen(b.key.trim().toLowerCase())}`);
+          }
+        });
+        lines.push('host_writeconfig\necho "=== CS2 BINDS LOADED ==="');
+        bindsOutput.textContent = lines.join('\n\n');
+      }
+
+      function updatePracticeCode() {
+        const kNoclip = (document.getElementById('keyNoclip').value || 'alt').trim().toLowerCase();
+        const kRethrow = (document.getElementById('keyRethrow').value || 'p').trim().toLowerCase();
+        const kClear = (document.getElementById('keyClear').value || 'o').trim().toLowerCase();
+
+        practiceOutput.textContent = [
+          '// CS2 Practice Server Config (раскидки, смоки, прострелы)',
+          'sv_cheats 1',
+          'bot_kick',
+          'mp_warmup_end',
+          'mp_freezetime 0',
+          'mp_roundtime 60',
+          'mp_roundtime_defuse 60',
+          'mp_limitteams 0',
+          'mp_autoteambalance 0',
+          'mp_maxmoney 60000',
+          'mp_startmoney 60000',
+          'mp_buytime 9999',
+          'mp_buy_anywhere 1',
+          'ammo_grenade_limit_total 5',
+          'sv_infinite_ammo 1',
+          'buddha 1',
+          '',
+          '// Траектория гранат + мини-камера приземления (Source 2)',
+          'sv_grenade_trajectory_prac_pipreview 1',
+          'sv_grenade_trajectory_prac_trailtime 6',
+          'sv_showimpacts 1',
+          'sv_showimpacts_time 4',
+          '',
+          '// Удобные тренировочные бинды',
+          `bind "${kNoclip}" "noclip"`,
+          `bind "${kRethrow}" "sv_rethrow_last_grenade"`,
+          `bind "${kClear}" "ent_fire smokegrenade_projectile kill; ent_fire molotov_projectile kill; ent_fire inferno kill; stopsound"`,
+          '',
+          'mp_restartgame 1',
+          'echo "=== PRACTICE SERVER READY ==="'
+        ].join('\n');
+      }
+
+      tbody.addEventListener('change', e => {
+        if (e.target.dataset.idx !== undefined) {
+          bindDefs[Number(e.target.dataset.idx)].enabled = e.target.checked;
+          updateBindsCode();
+        }
+      });
+      tbody.addEventListener('input', e => {
+        if (e.target.dataset.keyidx !== undefined) {
+          bindDefs[Number(e.target.dataset.keyidx)].key = e.target.value;
+          updateBindsCode();
+        }
+      });
+
+      ['keyNoclip', 'keyRethrow', 'keyClear'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updatePracticeCode);
+      });
+
+      async function copyText(text, btn, orig) {
+        try { await navigator.clipboard.writeText(text); } catch {
+          const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
+        }
+        btn.classList.add('is-ok'); btn.textContent = 'Скопировано';
+        setTimeout(() => { btn.classList.remove('is-ok'); btn.textContent = orig; }, 1600);
+      }
+
+      function downloadFile(filename, content, btn, orig) {
+        const blob = new Blob([content + '\n'], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        btn.classList.add('is-ok'); btn.textContent = 'Скачано';
+        setTimeout(() => { btn.classList.remove('is-ok'); btn.textContent = orig; }, 1800);
+      }
+
+      document.getElementById('copyBindsBtn').addEventListener('click', function () { copyText(bindsOutput.textContent, this, 'Скопировать код'); });
+      document.getElementById('downloadBindsBtn').addEventListener('click', function () { downloadFile('binds.cfg', bindsOutput.textContent, this, 'Скачать binds.cfg'); });
+      document.getElementById('copyPracticeBtn').addEventListener('click', function () { copyText(practiceOutput.textContent, this, 'Скопировать код'); });
+      document.getElementById('downloadPracticeBtn').addEventListener('click', function () { downloadFile('practice.cfg', practiceOutput.textContent, this, 'Скачать practice.cfg'); });
+
+      renderTable();
+      updateBindsCode();
+      updatePracticeCode();
+    })();
+  </script>
+</body>
+</html>
