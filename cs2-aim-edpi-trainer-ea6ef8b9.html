@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>CS2 — Тренировка AIM, калькулятор eDPI и программа разминки</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tektur:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #10141a;
+      --bg-surface: #171d26;
+      --bg-inset: #0b0e13;
+      --border: #263140;
+      --border-strong: #37465b;
+      --ink-primary: #eef2f7;
+      --ink-secondary: #97a6b9;
+      --ink-muted: #6c7a8d;
+      --gold: #e5a038;
+      --gold-soft: rgba(229, 160, 56, 0.14);
+      --gold-border: rgba(229, 160, 56, 0.44);
+      --ct-blue: #4ea1f3;
+      --ok: #3ec982;
+      --ok-soft: rgba(62, 201, 130, 0.14);
+      --warn: #e56b55;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --font-display: 'Tektur', 'Segoe UI', system-ui, sans-serif;
+      --font-body: 'Golos Text', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--bg-canvas); color: var(--ink-primary); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+    body {
+      margin: 0; min-height: 100vh;
+      background:
+        radial-gradient(800px 360px at 80% -10%, rgba(229, 160, 56, 0.08), transparent 60%),
+        var(--bg-canvas);
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    .hero-band {
+      border-bottom: 1px solid var(--border); padding: 36px 0 30px;
+      background-image: linear-gradient(to right, rgba(255,255,255,0.022) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.022) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; padding: 4px 10px; border-radius: var(--radius-sm);
+      background: var(--gold-soft); border: 1px solid var(--gold-border); color: var(--gold); font-size: 13px; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 10px; font-family: var(--font-display); font-size: clamp(26px, 3.8vw, 40px); line-height: 1.14; max-width: 24ch; }
+    .lead { margin: 0; color: var(--ink-secondary); max-width: 64ch; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; padding: 28px 0 24px; }
+    .panel { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px 24px; }
+    h2 { margin: 0 0 14px; font-family: var(--font-display); font-size: 20px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    label.field { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: var(--ink-secondary); }
+    input[type="number"] {
+      background: var(--bg-inset); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      color: var(--ink-primary); padding: 9px 11px; font-family: var(--font-mono); font-size: 15px;
+    }
+    input[type="number"]:focus { outline: none; border-color: var(--gold); }
+
+    .metrics-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0;
+    }
+    .metric-box {
+      background: var(--bg-inset); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px;
+    }
+    .metric-label { font-size: 12.5px; color: var(--ink-muted); display: block; }
+    .metric-val { font-family: var(--font-display); font-size: 24px; color: var(--gold); }
+
+    .verdict {
+      padding: 12px 14px; border-radius: var(--radius-sm); background: var(--bg-inset);
+      border-left: 3px solid var(--ok); font-size: 14px; color: var(--ink-secondary);
+    }
+
+    /* Warmup Timer */
+    .timer-display {
+      font-family: var(--font-display); font-size: 46px; line-height: 1; color: var(--ink-primary);
+      text-align: center; padding: 18px 12px; background: var(--bg-inset); border: 1px solid var(--border);
+      border-radius: var(--radius-md); margin-bottom: 14px;
+    }
+    .timer-stage-name { display: block; font-family: var(--font-body); font-size: 14px; color: var(--gold); margin-top: 8px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; }
+    .btn {
+      appearance: none; border: 1px solid var(--border-strong); background: #1f2836; color: var(--ink-primary);
+      padding: 8px 14px; border-radius: var(--radius-sm); font-family: var(--font-body); font-size: 13.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--gold); border-color: var(--gold); color: #10141a; }
+
+    .stage-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .stage-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; background: var(--bg-inset); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      font-size: 13.5px; cursor: pointer;
+    }
+    .stage-item.is-active { border-color: var(--gold-border); background: var(--gold-soft); }
+    .stage-item strong { color: var(--ink-primary); display: block; }
+    .stage-item span { color: var(--ink-secondary); font-size: 12.5px; }
+
+    .section-block { padding: 0 0 28px; }
+    .cards-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .info-card {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .info-card h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 16.5px; color: var(--gold); }
+    .info-card p { margin: 0; font-size: 14px; color: var(--ink-secondary); }
+    code { font-family: var(--font-mono); font-size: 0.9em; background: var(--bg-inset); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; color: #e9c47f; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 22px 0 36px; color: var(--ink-muted); font-size: 13.5px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 540px) { .form-row, .metrics-bar { grid-template-columns: 1fr; } .container { padding: 0 16px; } }
+  </style>
+</head>
+<body>
+  <header class="hero-band">
+    <div class="container">
+      <div class="badge">Counter-Strike 2 · AIM и Сенса</div>
+      <h1>Тренировка AIM, калькулятор eDPI и разминка CS2</h1>
+      <p class="lead">
+        Проверьте, попадает ли ваша чувствительность в диапазон про-игроков, пересчитайте сенсу при смене DPI и проходите 20-минутную разминку по встроенному таймеру перед матчами в Premier и FACEIT.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="grid-2">
+      <!-- eDPI Calculator & Converter -->
+      <div class="panel">
+        <h2>Калькулятор eDPI и конвертер DPI</h2>
+        <div class="form-row">
+          <label class="field">
+            DPI вашей мыши
+            <input type="number" id="dpiIn" value="800" min="100" max="16000" step="50" />
+          </label>
+          <label class="field">
+            Sensitivity в CS2
+            <input type="number" id="sensIn" value="1.0" min="0.1" max="15" step="0.05" />
+          </label>
+        </div>
+
+        <div class="metrics-bar">
+          <div class="metric-box">
+            <span class="metric-label">Ваш eDPI</span>
+            <span class="metric-val" id="edpiVal">800</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Разворот на 360°</span>
+            <span class="metric-val" id="cm360Val">52.0 см</span>
+          </div>
+        </div>
+
+        <div class="verdict" id="edpiVerdict"></div>
+
+        <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border);">
+          <div class="form-row" style="margin-bottom:8px;">
+            <label class="field">
+              Хочу перейти на новый DPI:
+              <input type="number" id="newDpiIn" value="1600" min="100" max="16000" step="50" />
+            </label>
+            <div class="metric-box" style="display:flex;flex-direction:column;justify-content:center;">
+              <span class="metric-label">Новая sensitivity в CS2</span>
+              <span class="metric-val" id="newSensVal" style="font-size:21px;color:var(--ct-blue);">0.50</span>
+            </div>
+          </div>
+          <p style="margin:0;font-size:13px;color:var(--ink-muted);">
+            Совет: переход с 400 DPI на 800 или 1600 DPI при том же eDPI слегка снижает задержку сенсора и делает микродвижения плавнее.
+          </p>
+        </div>
+      </div>
+
+      <!-- 20-Minute Warmup Timer -->
+      <div class="panel">
+        <h2>Таймер 20-минутной про-разминки</h2>
+        <div class="timer-display">
+          <span id="timerClock">05:00</span>
+          <span class="timer-stage-name" id="timerLabel">Этап 1: Контр-стрейфы и ван-тапы (Aim Botz)</span>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="startBtn">Старт</button>
+          <button type="button" class="btn" id="pauseBtn">Пауза</button>
+          <button type="button" class="btn" id="resetBtn">Сброс</button>
+        </div>
+
+        <ul class="stage-list" id="stageList"></ul>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>3 главных правила стрельбы в CS2 (Sub-tick)</h2>
+      <div class="cards-3">
+        <div class="info-card">
+          <h3>1. Контр-стрейф перед каждым выстрелом</h3>
+          <p>Если идёте влево (<code>A</code>) — коротко нажмите <code>D</code> и стреляйте в момент полной остановки. В CS2 sub-tick фиксирует выстрел мгновенно, поэтому ранняя стрельба на ходу мажет сильнее, чем в CS:GO.</p>
+        </div>
+        <div class="info-card">
+          <h3>2. Контроль первых 8–10 пуль</h3>
+          <p>Не нужно заучивать весь магазин на 30 патронов. У AK-47 и M4A1-S первые 8–10 пуль уходят почти строго вниз: тяните мышь плавно вниз, а на дальней дистанции стреляйте очередями по 2–3 пули.</p>
+        </div>
+        <div class="info-card">
+          <h3>3. Позиционирование прицела (Crosshair Placement)</h3>
+          <p>80% фрагов делается не фликами, а тем, что прицел уже на уровне головы до выхода врага. Оставляйте небольшой зазор от угла стены под вашу скорость реакции, чтобы не доводить мышь в последний момент.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>Топ-4 карты Мастерской Steam для CS2</h2>
+      <div class="cards-3">
+        <div class="info-card">
+          <h3>Aim Botz (CS2)</h3>
+          <p>Базовая арена для ежедневной разминки: 100 киллов тапами + 100 киллов с контр-стрейфом и 50 переводок (spray transfer).</p>
+        </div>
+        <div class="info-card">
+          <h3>Recoil Master — Spray Training</h3>
+          <p>Показывает зелёную точку траектории отдачи для AK-47, M4A4, M4A1-S, Galil и FAMAS — за 5 минут ставит мышечную память.</p>
+        </div>
+        <div class="info-card">
+          <h3>Fast Aim / Reflex Training</h3>
+          <p>Боты бегут со всех сторон — идеально тренирует трекинг (ведение цели) и быстрые флики на пистолетных раундах.</p>
+        </div>
+        <div class="info-card">
+          <h3>CSStats Training Map / Prefire</h3>
+          <p>Отработка пиков на Mirage, Dust2, Inferno и Ancient — учит держать прицел точно на стандартных углах защиты.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>Спасибо за покупку! Если нужна помощь с подбором сенсы — напишите в чат заказа на FunPay.</span>
+    <span>Не забудьте подтвердить заказ после проверки.</span>
+  </footer>
+
+  <script>
+    (function () {
+      // --- eDPI Calculator ---
+      const dpiIn = document.getElementById('dpiIn');
+      const sensIn = document.getElementById('sensIn');
+      const newDpiIn = document.getElementById('newDpiIn');
+      const edpiVal = document.getElementById('edpiVal');
+      const cm360Val = document.getElementById('cm360Val');
+      const newSensVal = document.getElementById('newSensVal');
+      const edpiVerdict = document.getElementById('edpiVerdict');
+
+      function calcEdpi() {
+        const dpi = Math.max(50, Number(dpiIn.value) || 800);
+        const sens = Math.max(0.05, Number(sensIn.value) || 1);
+        const newDpi = Math.max(50, Number(newDpiIn.value) || 1600);
+        const edpi = Math.round(dpi * sens);
+        const cm360 = (41563.6 / (dpi * sens)).toFixed(1);
+        const converted = ((dpi * sens) / newDpi).toFixed(3);
+
+        edpiVal.textContent = edpi;
+        cm360Val.textContent = `${cm360} см`;
+        newSensVal.textContent = converted;
+
+        if (edpi < 550) {
+          edpiVerdict.style.borderLeftColor = '#4ea1f3';
+          edpiVerdict.innerHTML = '<strong>Очень низкая сенса (&lt;550 eDPI).</strong> Отлично для дальних перестрелок, но нужен большой коврик, чтобы быстро разворачиваться от флешек и спины.';
+        } else if (edpi <= 1150) {
+          edpiVerdict.style.borderLeftColor = '#3ec982';
+          edpiVerdict.innerHTML = '<strong>Золотой про-диапазон (600–1150 eDPI).</strong> В этом коридоре играет ~85% про-сцены (donk ~1000, ZywOo ~800, m0NESY ~920, NiKo ~604). Идеальный баланс точности и скорости.';
+        } else if (edpi <= 1600) {
+          edpiVerdict.style.borderLeftColor = '#e5a038';
+          edpiVerdict.innerHTML = '<strong>Повышенная сенса (1150–1600 eDPI).</strong> Быстрый разворот, но микродоводка в голову на дальних дистанциях даётся сложнее. Попробуйте снизить на 10–15% на пару дней.';
+        } else {
+          edpiVerdict.style.borderLeftColor = '#e56b55';
+          edpiVerdict.innerHTML = '<strong>Слишком высокая сенса (&gt;1600 eDPI).</strong> Прицел будет «дрожать» при стрельбе на миде и лонге. Рекомендуем постепенно опустить eDPI в район 800–1000.';
+        }
+      }
+
+      [dpiIn, sensIn, newDpiIn].forEach(el => el.addEventListener('input', calcEdpi));
+      calcEdpi();
+
+      // --- 20-Min Warmup Timer ---
+      const stages = [
+        { title: 'Этап 1: Контр-стрейфы и ван-тапы (Aim Botz)', desc: '100–150 фрагов с AK-47 строго после остановки A/D', sec: 300 },
+        { title: 'Этап 2: Контроль спрея и переводы (Recoil Master)', desc: 'Зажимы по 8–10 пуль из AK-47 и M4A1-S + перевод на 2-ю цель', sec: 300 },
+        { title: 'Этап 3: Трекинг и пистолеты (Fast Aim / Reflex)', desc: 'USP-S / Glock по бегущим ботам — плавное ведение прицела', sec: 300 },
+        { title: 'Этап 4: Боевой Deathmatch (FFA DM)', desc: '5 минут против живых игроков: держите прицел на уровне головы', sec: 300 }
+      ];
+
+      let activeIdx = 0;
+      let remaining = stages[0].sec;
+      let timerId = null;
+
+      const stageList = document.getElementById('stageList');
+      const timerClock = document.getElementById('timerClock');
+      const timerLabel = document.getElementById('timerLabel');
+
+      function fmt(s) {
+        const m = String(Math.floor(s / 60)).padStart(2, '0');
+        const r = String(s % 60).padStart(2, '0');
+        return `${m}:${r}`;
+      }
+
+      function renderStages() {
+        stageList.innerHTML = stages.map((st, idx) => `
+          <li class="stage-item ${idx === activeIdx ? 'is-active' : ''}" data-stage="${idx}">
+            <div>
+              <strong>${st.title}</strong>
+              <span>${st.desc}</span>
+            </div>
+            <span style="font-family:var(--font-mono);color:var(--gold);flex-shrink:0;">5 мин</span>
+          </li>
+        `).join('');
+        timerClock.textContent = fmt(remaining);
+        timerLabel.textContent = stages[activeIdx].title;
+      }
+
+      function stopTimer() {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+      }
+
+      stageList.addEventListener('click', e => {
+        const item = e.target.closest('[data-stage]');
+        if (!item) return;
+        stopTimer();
+        activeIdx = Number(item.dataset.stage);
+        remaining = stages[activeIdx].sec;
+        renderStages();
+      });
+
+      document.getElementById('startBtn').addEventListener('click', () => {
+        if (timerId) return;
+        timerId = setInterval(() => {
+          remaining--;
+          if (remaining <= 0) {
+            if (activeIdx < stages.length - 1) {
+              activeIdx++;
+              remaining = stages[activeIdx].sec;
+            } else {
+              stopTimer();
+              remaining = 0;
+              timerLabel.textContent = 'Разминка завершена — можно запускать матч!';
+            }
+          }
+          renderStages();
+        }, 1000);
+      });
+
+      document.getElementById('pauseBtn').addEventListener('click', stopTimer);
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        stopTimer();
+        remaining = stages[activeIdx].sec;
+        renderStages();
+      });
+
+      renderStages();
+    })();
+  </script>
+</body>
+</html>
