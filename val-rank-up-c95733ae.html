@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>VALORANT — Система апа ранга Iron → Immortal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tektur:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #0f1923;
+  --surface: #16222f;
+  --inset: #0a1118;
+  --border: #263647;
+  --border-hi: #3a4f66;
+  --ink: #ece8e1;
+  --muted: #98a8b8;
+  --dim: #67798b;
+  --red: #ff4655;
+  --red-soft: rgba(255, 70, 85, 0.14);
+  --red-border: rgba(255, 70, 85, 0.45);
+  --teal: #3fd2c7;
+  --teal-soft: rgba(63, 210, 199, 0.13);
+  --ok: #3ec982;
+  --ok-soft: rgba(62, 201, 130, 0.14);
+  --gold: #f0b24a;
+  --font-d: 'Tektur', 'Segoe UI', system-ui, sans-serif;
+  --font-b: 'Golos Text', 'Segoe UI', system-ui, sans-serif;
+  --font-m: 'JetBrains Mono', Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); font-family: var(--font-b); font-size: 16px; line-height: 1.55; }
+body {
+  margin: 0; min-height: 100vh;
+  background: radial-gradient(840px 380px at 88% -8%, rgba(255,70,85,0.11), transparent 60%),
+              radial-gradient(640px 340px at 10% 10%, rgba(63,210,199,0.06), transparent 60%), var(--bg);
+}
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
+.hero {
+  border-bottom: 1px solid var(--border); padding: 34px 0 28px;
+  background-image: linear-gradient(to right, rgba(255,255,255,0.022) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(255,255,255,0.022) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.tag {
+  display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 3px;
+  background: var(--red-soft); border: 1px solid var(--red-border); color: var(--red);
+  font-size: 13px; font-weight: 600; margin-bottom: 12px;
+}
+h1 { margin: 0 0 10px; font-family: var(--font-d); font-size: clamp(25px, 3.6vw, 39px); line-height: 1.14; max-width: 24ch; }
+.lead { margin: 0; color: var(--muted); max-width: 64ch; }
+main { padding: 28px 0 54px; display: flex; flex-direction: column; gap: 22px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 22px 24px; }
+h2 { margin: 0 0 14px; font-family: var(--font-d); font-size: 20px; }
+h3 { margin: 0 0 8px; font-family: var(--font-d); font-size: 16.5px; color: var(--red); }
+p { margin: 0 0 12px; color: var(--muted); }
+p:last-child { margin-bottom: 0; }
+strong { color: var(--ink); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+.card { background: var(--inset); border: 1px solid var(--border); border-radius: 5px; padding: 15px 16px; }
+.btn {
+  appearance: none; border: 1px solid var(--border-hi); background: #1e2d3e; color: var(--ink);
+  padding: 8px 14px; border-radius: 4px; font-family: var(--font-b); font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--red-border); }
+.btn-p { background: var(--red); border-color: var(--red); color: #fff; }
+.btn.ok { background: var(--ok-soft); border-color: rgba(62,201,130,0.5); color: var(--ok); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.tab {
+  appearance: none; background: transparent; border: 0; border-bottom: 2px solid transparent;
+  padding: 8px 13px; color: var(--muted); font-family: var(--font-b); font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: -1px;
+}
+.tab[aria-selected="true"], .tab.active { color: var(--red); border-bottom-color: var(--red); }
+.chip {
+  appearance: none; background: var(--inset); border: 1px solid var(--border); color: var(--muted);
+  padding: 7px 12px; border-radius: 4px; font-family: var(--font-b); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.chip[aria-pressed="true"], .chip.active { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; padding: 9px 10px; font-size: 12.5px; color: var(--dim); border-bottom: 1px solid var(--border); }
+td { padding: 10px; border-bottom: 1px solid rgba(38,54,71,0.65); color: var(--muted); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 12.5px; font-weight: 600; background: var(--inset); border: 1px solid var(--border-hi); color: var(--ink); }
+.pill.hi { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+.pill.ok { background: var(--ok-soft); border-color: rgba(62,201,130,0.45); color: var(--ok); }
+.code {
+  background: var(--inset); border: 1px solid var(--border); border-radius: 5px; padding: 12px 14px;
+  font-family: var(--font-m); font-size: 13px; color: #f4d3a1; overflow-x: auto; white-space: pre-wrap; word-break: break-all;
+}
+.check-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; background: var(--inset);
+  border: 1px solid var(--border); border-radius: 4px; cursor: pointer; margin-bottom: 8px; font-size: 14px; color: var(--muted);
+}
+.check-item input { accent-color: var(--red); width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; }
+.check-item:has(input:checked) { border-color: rgba(62,201,130,0.45); }
+.metric { background: var(--inset); border: 1px solid var(--border); border-radius: 5px; padding: 13px 15px; }
+.metric span { display: block; font-size: 12.5px; color: var(--dim); }
+.metric strong { font-family: var(--font-d); font-size: 23px; color: var(--red); }
+input[type="number"], select {
+  background: var(--inset); border: 1px solid var(--border-hi); border-radius: 4px;
+  color: var(--ink); padding: 9px 11px; font-family: var(--font-m); font-size: 14px; width: 100%;
+}
+input[type="range"] { width: 100%; accent-color: var(--red); }
+footer { border-top: 1px solid var(--border); padding: 20px 0 34px; color: var(--dim); font-size: 13.5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .wrap { padding: 0 15px; } .panel { padding: 18px 15px; } }
+</style>
+</head>
+<body>
+  <header class="hero"><div class="wrap">
+    <div class="tag">VALORANT · Обучение и Макро</div>
+    <h1>Система апа ранга в VALORANT: от Железа до Иммортала</h1>
+    <p class="lead">Выберите ваш текущий ранг и роль — получите точный фокус тренировок, макро-обязанности в атаке/защите и список ошибок, которые держат вас на текущем эло.</p>
+  </div></header>
+  <main class="wrap">
+    <section class="panel">
+      <h2>1. Фокус-план по вашему рангу</h2>
+      <div class="tabs" id="eloTabs">
+        <button class="tab active" data-e="iron">Iron – Silver</button>
+        <button class="tab" data-e="gold">Gold – Platinum</button>
+        <button class="tab" data-e="dia">Diamond – Ascendant</button>
+        <button class="tab" data-e="imm">Ascendant → Immortal</button>
+      </div>
+      <div id="eloBody"></div>
+    </section>
+
+    <section class="panel">
+      <h2>2. Обязанности по ролям (что реально выигрывает раунды)</h2>
+      <div class="grid-2">
+        <div class="card"><h3>Дуэлянт (Jett, Raze, Neon, Iso)</h3><p>Ваша главная задача — <strong>создавать пространство (entry)</strong> на заходе, а не ловить киллы в спину на 0:20. Запрашивайте флешку/рекон у зачинщика, влетайте в сайт и давайте команде размен.</p></div>
+        <div class="card"><h3>Зачинщик (Sova, Fade, Breach, Skye, Gekko)</h3><p>Даёте информацию до захода и <strong>помогаете дуэлянту</strong> зайти на сайт флешками/станами. Всегда держите утилиту на ретейк в защите.</p></div>
+        <div class="card"><h3>Специалист (Omen, Clove, Brimstone, Viper)</h3><p>Закрываете ключевые перетяжки ровно в тайминг выхода (не на 15 секунд раньше!). В защите ваша жизнь ценнее 1 килла — пока вы живы, у команды есть смоки на ретейк.</p></div>
+        <div class="card"><h3>Страж (Cypher, Killjoy, Vyse, Deadlock)</h3><p>В атаке контролируете фланг (спину) и ловите ротации; в защите тормозите быстрые выходы, чтобы команда успела стянуться.</p></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>3. Привычки для стабильного +RR (отмечайте после матчей)</h2>
+      <label class="check-item"><input type="checkbox" /><div><strong>Правило 2 лузов:</strong> проиграли 2 ранкеда подряд — делаете перерыв или идёте в DM/Unrated, не сливайте RR на тильте.</div></label>
+      <label class="check-item"><input type="checkbox" /><div><strong>Узкий пул: 2–3 агента</strong> максимум — механика абилок должна работать на автомате.</div></label>
+      <label class="check-item"><input type="checkbox" /><div><strong>Размен (Trade):</strong> в атаке ходите парой на дистанции 1–2 секунд, чтобы сразу забирать врага за тиммейта.</div></label>
+      <label class="check-item"><input type="checkbox" /><div><strong>Игра по мини-карте:</strong> проверяйте карту каждые 3–4 секунды — если на миде пропал враг, предупредите спину.</div></label>
+    </section>
+    </main>
+  <footer class="wrap">
+    <span>Спасибо за покупку! Если возникнут вопросы — напишите в чат заказа на FunPay.</span>
+    <span>Не забудьте подтвердить заказ после проверки.</span>
+  </footer>
+  <script>
+    const elos = {
+      iron: {
+        goal: 'Цель этапа: базовая стрельба и прекратить умирать на бегу.',
+        doList: ['Стреляйте строго после полной остановки (A/D) — никогда не зажимайте на ходу.', 'Держите прицел на уровне головы (на картах Valorant линии ящиков почти всегда совпадают с высотой головы!).', 'Не перезаряжайтесь после каждого килла, если в магазине ещё 15+ пуль.'],
+        err: 'Главная ошибка: хаотичные покупки каждый раунд (нет эко) и прицел в пол.'
+      },
+      gold: {
+        goal: 'Цель этапа: командная экономика, размены и базовые смоки.',
+        doList: ['Синхронизируйте закупки: если у команды эко — не форсите в одиночку.', 'Всегда идите разменивать дуэлянта при выходе на сайт, не стойте в мейне.', 'Учитесь играть пост-плент от времени (не пикайте 1v1 без причины, когда спайк уже тикает).'],
+        err: 'Главная ошибка: переагрессия в защите (пуш на 1:30 в большинстве) и слитые 5v3.'
+      },
+      dia: {
+        goal: 'Цель этапа: дефолты, контроль мида и чтение экономики соперника.',
+        doList: ['В атаке играйте дефолт первые 25–30 секунд: собирайте инфу, выбивайте утилиту, затем взрывайте слабый плент.', 'Следите за ультами и экономикой врага в TAB (если у врага эко — держите дальние углы от дробовиков и пистолетов).', 'Комбинируйте утилиту (флешка + рывок, смок + дрон), не тратьте скиллы впустую.'],
+        err: 'Главная ошибка: однообразные быстрые раши 5 в 1 точку каждый раунд.'
+      },
+      imm: {
+        goal: 'Цель этапа: темп, микро-тайминги, ре-фраги и адаптация по ходу половины.',
+        doList: ['Наказывайте привычки соперника: если их страж всегда играет один угол — сломайте сетап утилитой в следующем раунде.', 'Освойте идеальный deadzoning (выстрел в нулевой скорости между A и D) и джиггл-инфу.', 'Давайте короткие чёткие коллы: позиция + сколько врагов + сколько урона (без токсичности и лишних слов).'],
+        err: 'Главная ошибка: автопилот и отсутствие адаптации, когда враг прочитал ваш стиль.'
+      }
+    };
+    function showElo(k){
+      const d=elos[k];
+      document.getElementById('eloBody').innerHTML = `<p style="color:var(--ink);font-weight:600;margin-bottom:12px;">${d.goal}</p>` +
+        d.doList.map(x=>`<div class="card" style="margin-bottom:8px;">${x}</div>`).join('') +
+        `<div class="card" style="border-left:3px solid var(--red);margin-top:10px;"><strong>${d.err}</strong></div>`;
+    }
+    document.querySelectorAll('#eloTabs .tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('#eloTabs .tab').forEach(x=>x.classList.toggle('active',x===t));showElo(t.dataset.e);});
+    showElo('iron');
+    </script>
+</body>
+</html>
