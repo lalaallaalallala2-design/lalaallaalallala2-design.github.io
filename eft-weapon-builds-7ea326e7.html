@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><meta name="robots" content="noindex, nofollow"/><title>Escape from Tarkov — Лучшие сборки оружия по уровням торговцев</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tektur:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #111310; --surface: #191c17; --inset: #0c0e0b;
+  --border: #2c3128; --border-hi: #42493b;
+  --ink: #eeeae0; --muted: #a1a499; --dim: #6f7368;
+  --khaki: #c9a76a; --khaki-soft: rgba(201,167,106,0.14); --khaki-bd: rgba(201,167,106,0.45);
+  --org: #d96b27; --ok: #59bd75; --red: #d94c41;
+  --font-d: 'Tektur','Segoe UI',system-ui,sans-serif;
+  --font-b: 'Golos Text','Segoe UI',system-ui,sans-serif;
+  --font-m: 'JetBrains Mono',Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:16px;line-height:1.55;}
+body{margin:0;min-height:100vh;background:radial-gradient(820px 360px at 86% -8%,rgba(201,167,106,0.11),transparent 60%),var(--bg);}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px;}
+.hero{border-bottom:1px solid var(--border);padding:34px 0 28px;}
+.tag{display:inline-flex;padding:4px 10px;border-radius:3px;background:var(--khaki-soft);border:1px solid var(--khaki-bd);color:var(--khaki);font-size:13px;font-weight:600;margin-bottom:12px;}
+h1{margin:0 0 10px;font-family:var(--font-d);font-size:clamp(25px,3.6vw,39px);line-height:1.14;max-width:24ch;}
+.lead{margin:0;color:var(--muted);max-width:64ch;}
+main{padding:28px 0 54px;display:flex;flex-direction:column;gap:22px;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:22px 24px;}
+h2{margin:0 0 14px;font-family:var(--font-d);font-size:20px;}
+h3{margin:0 0 8px;font-family:var(--font-d);font-size:16.5px;color:var(--khaki);}
+p{margin:0 0 12px;color:var(--muted);} p:last-child{margin-bottom:0;} strong{color:var(--ink);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+.card{background:var(--inset);border:1px solid var(--border);border-radius:5px;padding:15px 16px;}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin-bottom:16px;}
+.tab{appearance:none;background:transparent;border:0;border-bottom:2px solid transparent;padding:8px 13px;color:var(--muted);font-family:var(--font-b);font-size:14px;font-weight:600;cursor:pointer;margin-bottom:-1px;}
+.tab.active{color:var(--khaki);border-bottom-color:var(--khaki);}
+.chip{appearance:none;background:var(--inset);border:1px solid var(--border);color:var(--muted);padding:7px 12px;border-radius:4px;font-family:var(--font-b);font-size:13px;font-weight:600;cursor:pointer;}
+.chip.active{background:var(--khaki-soft);border-color:var(--khaki-bd);color:var(--khaki);}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th{text-align:left;padding:9px 10px;font-size:12.5px;color:var(--dim);border-bottom:1px solid var(--border);}
+td{padding:10px;border-bottom:1px solid rgba(44,49,40,0.75);color:var(--muted);vertical-align:top;}
+tr:last-child td{border-bottom:0;}
+.pill{display:inline-block;padding:2px 8px;border-radius:3px;font-size:12.5px;font-weight:600;background:var(--inset);border:1px solid var(--border-hi);color:var(--ink);}
+.pill.hi{background:var(--khaki-soft);border-color:var(--khaki-bd);color:var(--khaki);}
+.pill.ok{background:rgba(89,189,117,0.14);border-color:rgba(89,189,117,0.45);color:var(--ok);}
+.pill.bad{background:rgba(217,76,65,0.14);border-color:rgba(217,76,65,0.45);color:#f0786e;}
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;background:var(--inset);border:1px solid var(--border);border-radius:4px;cursor:pointer;margin-bottom:8px;font-size:14px;color:var(--muted);}
+.check-item input{accent-color:var(--khaki);width:16px;height:16px;margin-top:2px;flex-shrink:0;}
+.metric{background:var(--inset);border:1px solid var(--border);border-radius:5px;padding:13px 15px;}
+.metric span{display:block;font-size:12.5px;color:var(--dim);}
+.metric strong{font-family:var(--font-d);font-size:21px;color:var(--khaki);}
+input[type="text"]{background:var(--inset);border:1px solid var(--border-hi);border-radius:4px;color:var(--ink);padding:9px 11px;font-family:var(--font-b);font-size:14px;width:100%;}
+footer{border-top:1px solid var(--border);padding:20px 0 34px;color:var(--dim);font-size:13.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+@media(max-width:820px){.grid-2{grid-template-columns:1fr;}}
+@media(max-width:560px){.wrap{padding:0 15px;}.panel{padding:18px 15px;}}
+</style></head><body>
+<header class="hero"><div class="wrap"><div class="tag">ESCAPE FROM TARKOV · Сборки оружия</div><h1>Лучшие сборки оружия Tarkov: от 1-го до 4-го уровня торговцев</h1><p class="lead">Выберите ваш текущий уровень торговцев — получите оптимальные по цене и отдаче стволы с ключевыми обвесами.</p></div></header>
+<main class="wrap"><section class="panel"><div class="tabs" id="wTabs">
+              <button class="tab active" data-w="ll1">1–2 ур. торговцев (Бюджет)</button>
+              <button class="tab" data-w="ll3">3 ур. торговцев (Мидгейм)</button>
+              <button class="tab" data-w="ll4">4 ур. торговцев (Топ-Мета)</button>
+            </div><div id="wOut"></div></section></main>
+<footer class="wrap"><span>Спасибо за покупку! По вопросам — пишите в чат заказа на FunPay.</span><span>Не забудьте подтвердить заказ после проверки.</span></footer>
+<script>const builds={
+              ll1:[
+                ['АК-74Н / АКС-74УБ (5.45)','Ключевые обвесы: тыльник ГП-25 (Прапор), цевьё Б-11/АК-100 + рукоять RK-0/RK-6, ДТК ДТК-1 или ПВС, крышка Бастион + коллиматор Mrs/Walther/OKP-7. Дёшево, легко контролируется!'],
+                ['СКС (ОП-СКС) 7.62×39','Ложе ТАПКО или штатное + оптика ПСО-1 (Прапор) + магазины на 20 патронов (Миротворец). Отлично пробивает 3–4 класс патроном ПС на старте.'],
+                ['MP-153 / MP-155 (12/70)','Удлинитель магазина на 8 патронов + прицел-точка + Магнум 8.5мм или Флешетты — король Завода и общаг Таможни.']
+              ],
+              ll3:[
+                ['RFB (7.62×51 под M80)','Минимум тюнинга (не требует цевья/приклада!): глушитель или ДТК + рукоять Stark SE-5 / RVG + прицел Tac30 / Razor. Бюджетная пушка, убивающая 4–5 класс за 2 пули!'],
+                ['AK-74N / AK-12 (5.45 БТ/БП)','Приклад Zhukov-S или ПТ-3, цевьё Waffle/VS-24 + рукоять SE-5, глушитель Вафля/ПБС-4, прицел Vudu/Razor/Holo EXPS3.'],
+                ['MP7A1 / MP7A2 (4.6×30 FMJ SX)','Штатный глушитель + 30/40-местные магазины + ЛЦУ + коллиматор — бешенная скорострельность и почти нулевая отдача в помещениях.']
+              ],
+              ll4:[
+                ['RD-704 / Mk47 Mutant (7.62×39 БП)','Топовая труба приклада + MOE с тыльником, передняя рукоять SE-5/RK-2, связка ДТК BMD / глушитель PRS QDC, 30-ки + Vudu/Razor 1-6x.'],
+                ['M4A1 / HK416 (5.56 M855A1 / M995)','Ствол 370мм / 406мм, цевьё SAI QD / RIS II, приклад MOE+тыльник, связка Saker/RC2, эрго-рукоять GRAL-S — лазерный луч на 800 выстр./мин.'],
+                ['SR-25 / RSASS / SPEAR 6.8','Лучшие полуавтоматы/марксманки лейтгейма: 2 выстрела в грудь пробивают 5–6 класс брони на любой дистанции.']
+              ]
+            };
+            function show(k){document.getElementById('wOut').innerHTML=builds[k].map(x=>`<div class="card" style="margin-bottom:10px;"><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('');}
+            document.querySelectorAll('#wTabs .tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('#wTabs .tab').forEach(x=>x.classList.toggle('active',x===t));show(t.dataset.w);});
+            show('ll1');</script></body></html>
