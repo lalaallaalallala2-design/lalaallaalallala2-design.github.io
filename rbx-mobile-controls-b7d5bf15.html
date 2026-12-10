@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Идеальные настройки Roblox на телефоне (Android / iOS)</title>
+<style>
+:root{--bg:#0b0f17;--card:#131a26;--card2:#182233;--border:rgba(255,255,255,.09);--text:#eaf0f8;--muted:#9aa7bd;--accent:#38bdf8;--accent2:#818cf8;--ok:#22c55e;}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 12% 0%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 42%),radial-gradient(circle at 88% 10%,color-mix(in srgb,var(--accent2) 16%,transparent),transparent 45%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55;padding:18px 14px 56px}
+.wrap{max-width:980px;margin:0 auto}
+.hero{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--card)),var(--card2));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border));border-radius:18px;padding:24px 22px;margin-bottom:18px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.4px;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);margin-bottom:10px}
+h1{margin:0 0 8px;font-size:clamp(22px,3.6vw,31px);line-height:1.2}
+.sub{margin:0;color:var(--muted);font-size:15px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px}
+.panel h2{margin:0 0 12px;font-size:19px;display:flex;align-items:center;gap:8px;color:#fff}
+.panel h3{margin:14px 0 8px;font-size:15px;color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.box{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px}
+.stat{font-size:26px;font-weight:800;color:var(--accent);line-height:1.15}
+.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input,select{background:#0d131d;color:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:14px;outline:none;width:100%}
+input:focus,select:focus{border-color:var(--accent)}
+input[type=range]{padding:0;accent-color:var(--accent)}
+label.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);flex:1;min-width:160px}
+.btn{cursor:pointer;border:none;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#081018;transition:transform .12s,opacity .15s}
+.btn:hover{opacity:.92;transform:translateY(-1px)}
+.btn-sec{cursor:pointer;border:1px solid var(--border);border-radius:10px;padding:8px 13px;font-size:13px;font-weight:600;background:var(--card2);color:var(--text)}
+.btn-sec.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--card2));color:#fff}
+.codebox{position:relative;background:#0a0f17;border:1px solid var(--border);border-radius:12px;padding:14px;font-family:Consolas,Monaco,monospace;font-size:13px;color:#d6e4ff;white-space:pre-wrap;word-break:break-word;margin-top:8px}
+.copy-btn{position:absolute;top:10px;right:10px;padding:6px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--border)}
+th{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.4px;background:rgba(255,255,255,.02)}
+tr:hover td{background:rgba(255,255,255,.025)}
+.tbl-wrap{overflow-x:auto}
+.chk-list{display:flex;flex-direction:column;gap:8px}
+.chk-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;background:var(--card2);border:1px solid var(--border);cursor:pointer;font-size:14px}
+.chk-item input{width:auto;margin-top:3px;accent-color:var(--ok)}
+.chk-item.done{opacity:.62;text-decoration:line-through}
+.tip{background:color-mix(in srgb,var(--accent) 11%,var(--card2));border-left:3px solid var(--accent);padding:11px 14px;border-radius:0 10px 10px 0;font-size:13.5px;margin-top:10px}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.08);color:#fff}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ok);color:#06120a;font-weight:700;padding:10px 16px;border-radius:10px;box-shadow:0 10px 25px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:99}
+.toast.show{opacity:1}
+.foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="badge">🌐 ROBLOX MOBILE • ИНТЕРАКТИВНЫЙ ВЕБ-ГАЙД 2026</div>
+    <h1>Идеальные настройки Roblox на телефоне (Android / iOS)</h1>
+    <p class="sub">Интерактивный подборщик графики, джойстика и сенсы под ваш смартфон и жанр игры</p>
+  </header>
+  
+    <section class="panel">
+      <h2>📱 Подборщик настроек Roblox для Android и iOS</h2>
+      <div class="row">
+        <label class="fld">Тип устройства
+          <select id="mDev"><option value="low">Бюджетный телефон (3–4 ГБ ОЗУ)</option><option value="mid" selected>Средний (6–8 ГБ ОЗУ)</option><option value="high">Флагман / iPad (120 Гц)</option></select>
+        </label>
+        <label class="fld">Жанр плейса
+          <select id="mGen"><option value="pvp">PvP / Шутеры / Blox Fruits</option><option value="obby">Обби / Паркур</option><option value="rp">RP / Симуляторы</option></select>
+        </label>
+      </div>
+      <div class="grid3" style="margin-top:12px">
+        <div class="box"><div class="lbl">Графика (Manual)</div><div class="stat" id="mGfx">—</div></div>
+        <div class="box"><div class="lbl">Режим джойстика</div><div class="stat" id="mMov" style="font-size:18px">—</div></div>
+        <div class="box"><div class="lbl">Чувствительность камеры</div><div class="stat" id="mSens">—</div></div>
+      </div>
+      <div class="tip" id="mTip"></div>
+    </section>
+    
+  <div class="foot">Персональный интерактивный веб-гайд • Работает на ПК и телефоне прямо в браузере без скачивания программ</div>
+</div>
+<div id="toast" class="toast">Скопировано!</div>
+<script>
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg||'Скопировано!';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700);}
+function copyText(txt){navigator.clipboard.writeText(txt).then(()=>showToast('Скопировано в буфер обмена!')).catch(()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();showToast('Скопировано!');});}
+function copyEl(id){const el=document.getElementById(id);if(el)copyText(el.innerText.trim());}
+function initChecklist(key){
+  const saved=JSON.parse(localStorage.getItem('chk_'+key)||'{}');
+  document.querySelectorAll('.chk-item input[type=checkbox]').forEach((cb,i)=>{
+    if(saved[i]){cb.checked=true;cb.closest('.chk-item').classList.add('done');}
+    cb.addEventListener('change',()=>{
+      saved[i]=cb.checked;
+      cb.closest('.chk-item').classList.toggle('done',cb.checked);
+      localStorage.setItem('chk_'+key,JSON.stringify(saved));
+    });
+  });
+}
+
+    function calcMob(){
+      const d=document.getElementById('mDev').value, g=document.getElementById('mGen').value;
+      const gfx=d==='low'?'1–2 деления':d==='mid'?'3–5 делений':'6–8 делений';
+      const mov=g==='obby'?'Classic Thumbstick':g==='pvp'?'Dynamic Thumbstick':'Dynamic Thumbstick';
+      const sens=g==='pvp'?'0.75 – 0.90':g==='obby'?'0.55 – 0.65':'0.60';
+      document.getElementById('mGfx').textContent=gfx;
+      document.getElementById('mMov').textContent=mov;
+      document.getElementById('mSens').textContent=sens;
+      document.getElementById('mTip').textContent=g==='pvp'?'Включайте Shift Lock внутри плейсов для точного прицеливания и стрейфа!':'Для паркура Classic Thumbstick даёт предсказуемый старт прыжка без случайного сдвига.';
+    }
+    document.querySelectorAll('#mDev,#mGen').forEach(e=>e.addEventListener('change',calcMob));
+    calcMob();
+    
+</script>
+</body>
+</html>
