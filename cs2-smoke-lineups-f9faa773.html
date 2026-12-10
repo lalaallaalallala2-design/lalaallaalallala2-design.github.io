@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><meta name="robots" content="noindex, nofollow"/><title>CS2 — Главные смоки на 5 карт активного пула</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tektur:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#11151b;--surface:#181e27;--inset:#0c0f14;--border:#283242;--border-hi:#3a485e;--ink:#eef2f7;--muted:#98a6b8;--dim:#6b798c;--gold:#e5a038;--gold-soft:rgba(229,160,56,0.14);--gold-bd:rgba(229,160,56,0.44);--ct:#4ea1f3;--ok:#3ec982;--font-d:'Tektur','Segoe UI',system-ui,sans-serif;--font-b:'Golos Text','Segoe UI',system-ui,sans-serif;--font-m:'JetBrains Mono',Consolas,monospace;}
+*,*::before,*::after{box-sizing:border-box;}html{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:16px;line-height:1.55;}
+body{margin:0;min-height:100vh;background:radial-gradient(820px 360px at 86% -8%,rgba(229,160,56,0.09),transparent 60%),var(--bg);}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px;}.hero{border-bottom:1px solid var(--border);padding:34px 0 28px;}
+.tag{display:inline-flex;padding:4px 10px;border-radius:3px;background:var(--gold-soft);border:1px solid var(--gold-bd);color:var(--gold);font-size:13px;font-weight:600;margin-bottom:12px;}
+h1{margin:0 0 10px;font-family:var(--font-d);font-size:clamp(25px,3.6vw,39px);line-height:1.14;max-width:24ch;}.lead{margin:0;color:var(--muted);max-width:64ch;}
+main{padding:28px 0 54px;display:flex;flex-direction:column;gap:22px;}.panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:22px 24px;}
+h2{margin:0 0 14px;font-family:var(--font-d);font-size:20px;}h3{margin:0 0 8px;font-family:var(--font-d);font-size:16.5px;color:var(--gold);}
+p{margin:0 0 12px;color:var(--muted);}p:last-child{margin-bottom:0;}strong{color:var(--ink);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+.card{background:var(--inset);border:1px solid var(--border);border-radius:5px;padding:15px 16px;}
+.btn{appearance:none;border:1px solid var(--border-hi);background:#202938;color:var(--ink);padding:8px 14px;border-radius:4px;font-family:var(--font-b);font-size:13.5px;font-weight:600;cursor:pointer;}
+.btn-p{background:var(--gold);border-color:var(--gold);color:#11151b;}.btn.ok{background:rgba(62,201,130,0.16);border-color:rgba(62,201,130,0.5);color:var(--ok);}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin-bottom:16px;}
+.tab{appearance:none;background:transparent;border:0;border-bottom:2px solid transparent;padding:8px 13px;color:var(--muted);font-family:var(--font-b);font-size:14px;font-weight:600;cursor:pointer;margin-bottom:-1px;}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.chip{appearance:none;background:var(--inset);border:1px solid var(--border);color:var(--muted);padding:7px 12px;border-radius:4px;font-family:var(--font-b);font-size:13px;font-weight:600;cursor:pointer;}
+.chip.active{background:var(--gold-soft);border-color:var(--gold-bd);color:var(--gold);}
+table{width:100%;border-collapse:collapse;font-size:14px;}th{text-align:left;padding:9px 10px;font-size:12.5px;color:var(--dim);border-bottom:1px solid var(--border);}
+td{padding:10px;border-bottom:1px solid rgba(40,50,66,0.7);color:var(--muted);vertical-align:top;}tr:last-child td{border-bottom:0;}
+.pill{display:inline-block;padding:2px 8px;border-radius:3px;font-size:12.5px;font-weight:600;background:var(--inset);border:1px solid var(--border-hi);color:var(--ink);}
+.pill.hi{background:var(--gold-soft);border-color:var(--gold-bd);color:var(--gold);}
+.code{background:var(--inset);border:1px solid var(--border);border-radius:5px;padding:12px 14px;font-family:var(--font-m);font-size:13px;color:#f4d3a1;overflow-x:auto;white-space:pre-wrap;}
+input[type="range"]{width:100%;accent-color:var(--gold);}
+footer{border-top:1px solid var(--border);padding:20px 0 34px;color:var(--dim);font-size:13.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+@media(max-width:820px){.grid-2{grid-template-columns:1fr;}}@media(max-width:560px){.wrap{padding:0 15px;}.panel{padding:18px 15px;}}
+</style></head><body>
+<header class="hero"><div class="wrap"><div class="tag">COUNTER-STRIKE 2 · Раскидки смоков</div><h1>Обязательные смоки CS2: Mirage, Dust2, Inferno, Ancient, Anubis</h1><p class="lead">Выберите карту — получите набор самых важных смоков, без которых невозможно стабильно выигрывать раунды за атаку.</p></div></header>
+<main class="wrap"><section class="panel"><div class="tabs" id="sTabs"></div><div id="sOut"></div></section>
+            <section class="panel"><h2>Важно про Jumpthrow в CS2 (Source 2)</h2>
+            <p>В CS2 встроен мягкий тайминг броска в прыжке: достаточно нажать <code>Пробел + отпустить ЛКМ</code> почти одновременно — персонаж издаст характерный звук «ух», и граната каждый раз улетит в один и тот же пиксель без сторонних скриптов!</p></section></main>
+<footer class="wrap"><span>Спасибо за покупку! По вопросам — пишите в чат заказа на FunPay.</span><span>Не забудьте подтвердить заказ после проверки.</span></footer>
+<script>const m={
+              Mirage:[
+                ['Смок в КТ (Билетная касса) — с Т-спавна / забора','Встаньте в угол у ящика рядом с ковром А → прицел на верхний край деревянной балки → Jumpthrow. Полностью закрывает снайпера на КТ!'],
+                ['Смок на Стейрс (Лестница А)','Встаньте на ступеньку у выхода из Т-рампа (крыша) → прицел между правым краем стены и верхом колонны → обычный бросок стоя (ЛКМ).'],
+                ['Смок в Джунгли / Коннектор','Залезьте на крышу у А-рампы, упритесь в средний столб → прицел на край белого окна напротив → обычный бросок ЛКМ.'],
+                ['Смок в Окно (Мид) с Т-спавна','Встаньте в правый угол мусорного бака на Т-спавне → прицел на край рамки окна правого здания → зажмите D на полшага + Jumpthrow.']
+              ],
+              Dust2:[
+                ['Смок на Иксбокс (Мид) с Т-спавна','Встаньте у стены на спавне слева → прицел в угол антенны/крыши над мидом → Jumpthrow. Открывает безопасный проход на Шорт!'],
+                ['Смок на Кросс Лонга (КТ-переход)','После занятия Лонга встаньте у синего ящика → прицел в середину неба над КТ-рампой → ЛКМ (или бросок в угол синего ящика).'],
+                ['Смок в Двери Б / Окно Б','С тёмки перед выходом кидайте смок с отскоком от правой стены туннеля в двери — отрезает перетяжку с мида.']
+              ],
+              Inferno:[
+                ['Смок в КТ (Банан → Б)','Встаньте у бочек/стены Банана → прицел на верхушку провода/крыши правее фонаря → обычный бросок ЛКМ. Закрывает буст и КТ-спавн!'],
+                ['Смок в Гробы (Coffins Б)','От той же позиции на Банане → прицел на край крыши церкви → Jumpthrow — идеально ложится на гробы без щелей.'],
+                ['Смок в Мото / Библиотеку (выход А)','С мида перед вторым мидом встаньте у левой стены → прицел на край крыши над шортом → ЛКМ — безопасно доходите до сайта А.']
+              ],
+              Ancient:[
+                ['Смок в Окно (Мид) с Т-спавна','Упритесь в угол камня на Т-спавне → прицел на верхний правый край арки храма → Jumpthrow (самый важный смок карты!).'],
+                ['Смок в КТ и Храм (выход А)','Перед выходом из А-мейна встаньте у стены → 2 простых броска через крышу полностью отрезают ретейк с КТ и Доната.'],
+                ['Смок в Кейв и Лонг (выход Б)','С рампы Б кидайте 2 смока с отскоком в Кейв и на выход КТ — защитники на Б оказываются в ловушке.']
+              ],
+              Anubis:[
+                ['Смок в Коннектор (Мид) с руин','Встаньте у каменной колонны на Т-миде → прицел на край крыши по центру → Jumpthrow — перекрывает обзор из воды и коннектора.'],
+                ['Смок в Хевен (Небо А)','Из А-мейна прицельтесь в угол проёма над сайтом → ЛКМ — закрывает главную снайперскую позицию на А.'],
+                ['Смок в Улицу / Дворец (выход Б)','Из Б-мейна наведите на угол крыши храма → Jumpthrow — безопасно выходите на плент Б.']
+              ]
+            };
+            const st=document.getElementById('sTabs');
+            st.innerHTML=Object.keys(m).map((k,i)=>`<button class="tab ${i===0?'active':''}" data-k="${k}">${k}</button>`).join('');
+            function show(k){document.getElementById('sOut').innerHTML=m[k].map(x=>`<div class="card" style="margin-bottom:10px;"><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('');}
+            st.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;st.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));show(b.dataset.k);};
+            show('Mirage');</script></body></html>
