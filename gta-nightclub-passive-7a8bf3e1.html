@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Пассивный доход Ночного Клуба в GTA 5 Online</title>
+<style>
+:root{--bg:#0b0f17;--card:#131a26;--card2:#182233;--border:rgba(255,255,255,.09);--text:#eaf0f8;--muted:#9aa7bd;--accent:#22c55e;--accent2:#a855f7;--ok:#22c55e;}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 12% 0%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 42%),radial-gradient(circle at 88% 10%,color-mix(in srgb,var(--accent2) 16%,transparent),transparent 45%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55;padding:18px 14px 56px}
+.wrap{max-width:980px;margin:0 auto}
+.hero{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--card)),var(--card2));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border));border-radius:18px;padding:24px 22px;margin-bottom:18px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.4px;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);margin-bottom:10px}
+h1{margin:0 0 8px;font-size:clamp(22px,3.6vw,31px);line-height:1.2}
+.sub{margin:0;color:var(--muted);font-size:15px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px}
+.panel h2{margin:0 0 12px;font-size:19px;display:flex;align-items:center;gap:8px;color:#fff}
+.panel h3{margin:14px 0 8px;font-size:15px;color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.box{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px}
+.stat{font-size:26px;font-weight:800;color:var(--accent);line-height:1.15}
+.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input,select{background:#0d131d;color:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:14px;outline:none;width:100%}
+input:focus,select:focus{border-color:var(--accent)}
+input[type=range]{padding:0;accent-color:var(--accent)}
+label.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);flex:1;min-width:160px}
+.btn{cursor:pointer;border:none;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#081018;transition:transform .12s,opacity .15s}
+.btn:hover{opacity:.92;transform:translateY(-1px)}
+.btn-sec{cursor:pointer;border:1px solid var(--border);border-radius:10px;padding:8px 13px;font-size:13px;font-weight:600;background:var(--card2);color:var(--text)}
+.btn-sec.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--card2));color:#fff}
+.codebox{position:relative;background:#0a0f17;border:1px solid var(--border);border-radius:12px;padding:14px;font-family:Consolas,Monaco,monospace;font-size:13px;color:#d6e4ff;white-space:pre-wrap;word-break:break-word;margin-top:8px}
+.copy-btn{position:absolute;top:10px;right:10px;padding:6px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--border)}
+th{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.4px;background:rgba(255,255,255,.02)}
+tr:hover td{background:rgba(255,255,255,.025)}
+.tbl-wrap{overflow-x:auto}
+.chk-list{display:flex;flex-direction:column;gap:8px}
+.chk-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;background:var(--card2);border:1px solid var(--border);cursor:pointer;font-size:14px}
+.chk-item input{width:auto;margin-top:3px;accent-color:var(--ok)}
+.chk-item.done{opacity:.62;text-decoration:line-through}
+.tip{background:color-mix(in srgb,var(--accent) 11%,var(--card2));border-left:3px solid var(--accent);padding:11px 14px;border-radius:0 10px 10px 0;font-size:13.5px;margin-top:10px}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.08);color:#fff}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ok);color:#06120a;font-weight:700;padding:10px 16px;border-radius:10px;box-shadow:0 10px 25px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:99}
+.toast.show{opacity:1}
+.foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="badge">🌐 GTA 5 ONLINE • ИНТЕРАКТИВНЫЙ ВЕБ-ГАЙД 2026</div>
+    <h1>Пассивный доход Ночного Клуба в GTA 5 Online</h1>
+    <p class="sub">Интерактивный калькулятор склада и сейфа + чек-лист идеальной настройки топ-5 техников</p>
+  </header>
+  
+    <section class="panel">
+      <h2>🧮 Калькулятор пассивного дохода Ночного Клуба</h2>
+      <p class="sub">Выберите купленные бизнесы и время AFK/игры — калькулятор посчитает прибыль со склада + сейфа ($50 000 каждые 48 мин).</p>
+      <div class="grid2" style="margin-top:12px">
+        <div class="box">
+          <div class="lbl">Подключённые техники (топ-5 бизнесов)</div>
+          <label class="chk-item"><input type="checkbox" class="nc-b" data-rate="10000" checked> Южноамериканский импорт (Кокаин — $10k/ч)</label>
+          <label class="chk-item"><input type="checkbox" class="nc-b" data-rate="8500" checked> Фармацевтика (Мет — $8.5k/ч)</label>
+          <label class="chk-item"><input type="checkbox" class="nc-b" data-rate="7500" checked> Грузы и перевозки (Ангар/Спецгрузы — $7.5k/ч)</label>
+          <label class="chk-item"><input type="checkbox" class="nc-b" data-rate="7000" checked> Производство наличных (Фальшивки — $7k/ч)</label>
+          <label class="chk-item"><input type="checkbox" class="nc-b" data-rate="7500" checked> Оружие для спорта (Бункер — $7.5k/ч)</label>
+        </div>
+        <div class="box">
+          <label class="fld">Время работы (часов): <strong id="ncHrsVal">5 ч</strong>
+            <input type="range" id="ncHrs" min="1" max="20" value="5">
+          </label>
+          <label class="fld" style="margin-top:10px">Улучшение оборудования (+100% скорости):
+            <select id="ncUpg"><option value="1">Куплено (x2 скорость)</option><option value="0.5">Нет (базовая скорость)</option></select>
+          </label>
+          <div class="grid2" style="margin-top:14px">
+            <div class="box"><div class="lbl">Склад (чистыми -10% Тони)</div><div class="stat" id="ncStock">$0</div></div>
+            <div class="box"><div class="lbl">Сейф (макс. популярность)</div><div class="stat" id="ncSafe">$0</div></div>
+          </div>
+          <div class="tip"><strong>Итого за сессию:</strong> <span id="ncTotal" style="font-weight:800;color:#fff">$0</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>✅ Чек-лист идеальной настройки Ночного Клуба</h2>
+      <div class="chk-list">
+        <label class="chk-item"><input type="checkbox"> Купить улучшение «Оборудование» (Equipment Upgrade) — удваивает скорость накопления склада</label>
+        <label class="chk-item"><input type="checkbox"> Нанять 5 техников и привязать ТОЛЬКО к топ-5 бизнесам (Документы и Траву не подключать!)</label>
+        <label class="chk-item"><input type="checkbox"> Заходить в клуб в пассивном режиме: всегда спавнится вышибала (выкинуть нарушителя = +25% популярности за 10 сек)</label>
+        <label class="chk-item"><input type="checkbox"> Продавать склад при накоплении ~89–90 ящиков (1 машина Speedo Custom, или после $1M — комиссия Тони капает максимум $100k!)</label>
+      </div>
+    </section>
+    
+  <div class="foot">Персональный интерактивный веб-гайд • Работает на ПК и телефоне прямо в браузере без скачивания программ</div>
+</div>
+<div id="toast" class="toast">Скопировано!</div>
+<script>
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg||'Скопировано!';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700);}
+function copyText(txt){navigator.clipboard.writeText(txt).then(()=>showToast('Скопировано в буфер обмена!')).catch(()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();showToast('Скопировано!');});}
+function copyEl(id){const el=document.getElementById(id);if(el)copyText(el.innerText.trim());}
+function initChecklist(key){
+  const saved=JSON.parse(localStorage.getItem('chk_'+key)||'{}');
+  document.querySelectorAll('.chk-item input[type=checkbox]').forEach((cb,i)=>{
+    if(saved[i]){cb.checked=true;cb.closest('.chk-item').classList.add('done');}
+    cb.addEventListener('change',()=>{
+      saved[i]=cb.checked;
+      cb.closest('.chk-item').classList.toggle('done',cb.checked);
+      localStorage.setItem('chk_'+key,JSON.stringify(saved));
+    });
+  });
+}
+
+    function calcNC(){
+      const hrs=+document.getElementById('ncHrs').value;
+      const upg=+document.getElementById('ncUpg').value;
+      document.getElementById('ncHrsVal').textContent=hrs+' ч';
+      let hrRate=0;
+      document.querySelectorAll('.nc-b:checked').forEach(el=>hrRate+=+el.dataset.rate);
+      const gross=hrRate*hrs*upg;
+      const tony=Math.min(100000, gross*0.1);
+      const stock=Math.round(gross-tony);
+      const safe=Math.min(250000, Math.floor(hrs*60/48)*50000);
+      document.getElementById('ncStock').textContent='$'+stock.toLocaleString('ru-RU');
+      document.getElementById('ncSafe').textContent='$'+safe.toLocaleString('ru-RU');
+      document.getElementById('ncTotal').textContent='$'+(stock+safe).toLocaleString('ru-RU');
+    }
+    document.querySelectorAll('.nc-b,#ncHrs,#ncUpg').forEach(e=>e.addEventListener('input',calcNC));
+    document.querySelectorAll('.nc-b').forEach(e=>e.addEventListener('change',calcNC));
+    calcNC(); initChecklist('gta_nc');
+    
+</script>
+</body>
+</html>
