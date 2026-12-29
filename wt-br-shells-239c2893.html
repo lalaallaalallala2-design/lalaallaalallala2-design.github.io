@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Калькулятор БР, Приведённой брони и Энциклопедия снарядов War Thunder</title>
+<style>
+:root{--bg:#090d14;--card:#111827;--card2:#172133;--border:rgba(255,255,255,.09);--text:#ecf2fb;--muted:#9aa8c0;--accent:#f59e0b;--accent2:#ef4444;--ok:#22c55e;--warn:#f59e0b;--bad:#f87171;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 10% 0%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 40%),radial-gradient(circle at 90% 8%,color-mix(in srgb,var(--accent2) 15%,transparent),transparent 42%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6;padding:0 14px 70px}
+.topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(9,13,20,.85);border-bottom:1px solid var(--border);margin:0 -14px 20px;padding:10px 14px}
+.topbar-in{max-width:1060px;margin:0 auto;display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none}
+.topbar-in::-webkit-scrollbar{display:none}
+.brand{font-weight:800;font-size:13px;color:var(--accent);white-space:nowrap;margin-right:6px;letter-spacing:.4px}
+.nav-pill{text-decoration:none;color:var(--muted);font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.03);white-space:nowrap;transition:all .15s}
+.nav-pill:hover{color:#fff;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.wrap{max-width:1060px;margin:0 auto}
+.hero{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--card)),var(--card2));border:1px solid color-mix(in srgb,var(--accent) 36%,var(--border));border-radius:20px;padding:28px 24px;margin-bottom:20px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:5px 13px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.5px;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);margin-bottom:12px}
+h1{margin:0 0 10px;font-size:clamp(24px,3.8vw,34px);line-height:1.18;letter-spacing:-.02em}
+.sub{margin:0;color:var(--muted);font-size:15.5px;max-width:820px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:18px}
+.kpi{background:rgba(9,13,20,.55);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.kpi-v{font-size:18px;font-weight:800;color:#fff}
+.kpi-l{font-size:12px;color:var(--muted);margin-top:2px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:18px;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.panel h2{margin:0 0 6px;font-size:21px;color:#fff;display:flex;align-items:center;gap:9px}
+.panel .lead{margin:0 0 16px;color:var(--muted);font-size:14px}
+.panel h3{margin:16px 0 8px;font-size:16px;color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.box{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:16px}
+.stat{font-size:27px;font-weight:800;color:var(--accent);line-height:1.15;margin-top:4px}
+.lbl{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.55px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+input,select,textarea{background:#0b111b;color:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:14px;outline:none;width:100%;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+input[type=range]{padding:0;accent-color:var(--accent);box-shadow:none}
+label.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);flex:1;min-width:180px;font-weight:600}
+.btn{cursor:pointer;border:none;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#071018;transition:transform .12s,opacity .15s}
+.btn:hover{opacity:.92;transform:translateY(-1px)}
+.btn-sec{cursor:pointer;border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;background:var(--card2);color:var(--text);transition:all .15s}
+.btn-sec:hover{border-color:var(--accent)}
+.btn-sec.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,var(--card2));color:#fff}
+.codebox{position:relative;background:#080d14;border:1px solid var(--border);border-radius:12px;padding:16px 16px 16px 16px;font-family:Consolas,Monaco,monospace;font-size:13px;color:#d6e6ff;white-space:pre-wrap;word-break:break-word;margin-top:10px;line-height:1.55}
+.copy-btn{position:absolute;top:10px;right:10px;padding:6px 11px;font-size:12px}
+.tbl-wrap{overflow-x:auto;margin-top:10px;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:rgba(9,13,20,.35)}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--accent);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;background:rgba(255,255,255,.03)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.025)}
+td.bad{color:#fca5a5}
+td.good{color:#86efac}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.09);color:#fff;white-space:nowrap}
+.pill-g{background:rgba(34,197,94,.2);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+.pill-y{background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid rgba(245,158,11,.35)}
+.pill-r{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+.tip{background:color-mix(in srgb,var(--accent) 11%,var(--card2));border-left:4px solid var(--accent);padding:13px 16px;border-radius:0 12px 12px 0;font-size:13.8px;margin-top:12px}
+.warn{background:rgba(245,158,11,.1);border-left:4px solid var(--warn);padding:13px 16px;border-radius:0 12px 12px 0;font-size:13.8px;margin-top:12px}
+.acc{background:var(--card2);border:1px solid var(--border);border-radius:12px;margin-bottom:9px;overflow:hidden}
+.acc summary{padding:13px 16px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.acc summary::after{content:'+';color:var(--accent);font-size:18px;font-weight:800}
+.acc[open] summary::after{content:'−'}
+.acc-body{padding:0 16px 14px;color:var(--muted);font-size:14px;border-top:1px solid var(--border);padding-top:12px}
+.prog-bar{height:10px;background:#0b111b;border-radius:999px;overflow:hidden;border:1px solid var(--border);margin:8px 0 14px}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .25s}
+.chk-list{display:flex;flex-direction:column;gap:8px}
+.chk-item{display:flex;align-items:flex-start;gap:11px;padding:11px 14px;border-radius:11px;background:var(--card2);border:1px solid var(--border);cursor:pointer;font-size:14px;transition:opacity .15s}
+.chk-item input{width:auto;margin-top:3px;accent-color:var(--ok);transform:scale(1.15)}
+.chk-item.done{opacity:.58;text-decoration:line-through}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--ok);color:#05130a;font-weight:800;padding:11px 18px;border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:99}
+.toast.show{opacity:1}
+.foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:28px;padding-top:16px;border-top:1px solid var(--border)}
+ul.clean{margin:8px 0;padding-left:20px}
+ul.clean li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<nav class="topbar"><div class="topbar-in"><span class="brand">🌐 WAR THUNDER • ARMOR & SHELLS</span><a href="#sec-brcalc" class="nav-pill">Калькулятор БР</a><a href="#sec-armor" class="nav-pill">Калькулятор брони</a><a href="#sec-shells" class="nav-pill">База снарядов</a><a href="#sec-mistakes" class="nav-pill">Ошибки vs Про</a><a href="#sec-faq" class="nav-pill">FAQ</a><a href="#sec-check" class="nav-pill">Чек-лист</a></div></nav>
+<div class="wrap">
+  <header class="hero">
+    <div class="badge">⚡ WAR THUNDER • ARMOR & SHELLS • РАСШИРЕННОЕ ИНТЕРАКТИВНОЕ ВЕБ-ПРИЛОЖЕНИЕ 2026</div>
+    <h1>Калькулятор БР, Приведённой брони и Энциклопедия снарядов War Thunder</h1>
+    <p class="sub">Расчёт сетапов и аптира +1.0, калькулятор приведённой толщины брони и рикошета, полная база всех танковых снарядов и правила БК</p>
+    <div class="kpis"><div class="kpi"><div class="kpi-v">БР Калькулятор</div><div class="kpi-l">Аптир / Даунтир</div></div><div class="kpi"><div class="kpi-v">Приведёнка</div><div class="kpi-l">Угол + Рикошет</div></div><div class="kpi"><div class="kpi-v">8 снарядов</div><div class="kpi-l">ВМВ и Топы</div></div><div class="kpi"><div class="kpi-v">Правило БК</div><div class="kpi-l">-70% ваншотов</div></div></div>
+  </header>
+
+  
+    <section class="panel" id="sec-brcalc">
+      <h2>🎯 Калькулятор Боевого Рейтинга (БР) и диапазона матчмейкинга</h2>
+      <p class="lead">Введите БР трёх главных машин в вашем сетапе — узнайте ваш реальный боевой рейтинг, худший возможный аптир (+1.0) и сбалансирован ли сетап.</p>
+      <div class="row">
+        <label class="fld">Главная машина (БР): <input type="number" id="br1" value="6.7" step="0.3" min="1.0" max="13.7"></label>
+        <label class="fld">Вторая машина (БР): <input type="number" id="br2" value="6.3" step="0.3" min="1.0" max="13.7"></label>
+        <label class="fld">Третья / Авиация (БР): <input type="number" id="br3" value="6.0" step="0.3" min="1.0" max="13.7"></label>
+        <label class="fld">Режим боя
+          <select id="brMode"><option value="rb" selected>Реалистичные бои (ТРБ / АРБ)</option><option value="ab">Аркадные воздушные (ААБ — усреднение)</option></select>
+        </label>
+      </div>
+      <div class="grid4" style="margin-top:12px">
+        <div class="box"><div class="lbl">Итоговый БР сетапа</div><div class="stat" id="brRes">6.7</div></div>
+        <div class="box"><div class="lbl">В топе (Даунтир)</div><div class="stat" id="brDown">5.7 – 6.7</div></div>
+        <div class="box"><div class="lbl">На дне (Аптир +1.0)</div><div class="stat" id="brUp">6.7 – 7.7</div></div>
+        <div class="box"><div class="lbl">Оценка баланса</div><div class="stat" id="brWarn" style="font-size:17px">OK</div></div>
+      </div>
+      <div class="tip" id="brTip"></div>
+    </section>
+
+    <section class="panel" id="sec-armor">
+      <h2>🛡️ Калькулятор приведённой брони и угла рикошета</h2>
+      <p class="lead">Посмотрите, как наклон бронеплиты (или ромбование корпуса) умножает реальную толщину брони против вражеских снарядов.</p>
+      <div class="row">
+        <label class="fld">Номинальная толщина брони (мм): <input type="number" id="arTh" value="100" min="10" max="500"></label>
+        <label class="fld">Угол наклона от вертикали: <strong id="arAngV">45°</strong><input type="range" id="arAng" min="0" max="75" value="45"></label>
+      </div>
+      <div class="grid3" style="margin-top:12px">
+        <div class="box"><div class="lbl">Приведённая толщина (мм)</div><div class="stat" id="arEff">141 мм</div></div>
+        <div class="box"><div class="lbl">Риск рикошета ББ (AP/APHE)</div><div class="stat" id="arRic" style="font-size:19px">—</div></div>
+        <div class="box"><div class="lbl">Совет по выстрелу</div><div class="stat" id="arAdv" style="font-size:16px">—</div></div>
+      </div>
+    </section>
+
+    <section class="panel" id="sec-shells">
+      <h2>💥 Интерактивный справочник всех типов танковых снарядов</h2>
+      <p class="lead">Фильтруйте снаряды по эпохе боя — узнайте точный заброневой эффект, куда стрелять и когда переключаться.</p>
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn-sec active" onclick="fSh('all',this)">Все снаряды</button>
+        <button class="btn-sec" onclick="fSh('ww2',this)">Вторая мировая (БР 1.0–7.0)</button>
+        <button class="btn-sec" onclick="fSh('top',this)">Холодная война и Топы (БР 7.3–12.0)</button>
+      </div>
+      <div class="tbl-wrap"><table id="shTbl">
+        <thead><tr><th>Снаряд</th><th>Эпоха</th><th>Сильная сторона</th><th>Слабость</th><th>Сколько возить</th></tr></thead>
+        <tbody>
+          <tr data-e="ww2"><td><strong>APHE / APHEBC (Каморный)</strong></td><td><span class="pill pill-g">Топ-1 ВМВ</span></td><td>Взрывается внутри корпуса — ваншоты 90% целей</td><td>Слабее пробитие, чем у подкалибера</td><td>Основной (15–22 шт)</td></tr>
+          <tr data-e="ww2"><td><strong>AP / APCBC (Сплошной)</strong></td><td><span class="pill">ВМВ</span></td><td>Хорошее пробитие под углом (тупоголовые)</td><td>Нет взрывчатки — нужно выцеливать БК или наводчика</td><td>Основной для Британии/Франции</td></tr>
+          <tr data-e="ww2"><td><strong>APCR (Подкалиберный)</strong></td><td><span class="pill pill-y">Ситуативный</span></td><td>Максимальное пробитие строго под 90°</td><td>Ужасно работает по наклонной броне и слабый урон</td><td>2–4 шт против плоских масок (Тигр/Фердинанд)</td></tr>
+          <tr data-e="ww2 top"><td><strong>HE (Фугасный)</strong></td><td><span class="pill pill-g">Мастхэв</span></td><td>Ваншот открытых САУ/зениток (механика избыточного давления)</td><td>Не пробивает толстую лобовую броню</td><td>3–5 шт всегда! (На 122–155мм — до 10 шт)</td></tr>
+          <tr data-e="top"><td><strong>HEAT-FS (Кумулятивный)</strong></td><td><span class="pill pill-y">БР 6.7–9.0</span></td><td>Пробитие не падает с дистанцией, пробивает тяжей в лоб</td><td>Взводится об любой куст, забор и экраны ДЗ!</td><td>5–8 шт до открытия ОБПС</td></tr>
+          <tr data-e="top"><td><strong>APDS (Подкалибер с отд. поддоном)</strong></td><td><span class="pill">БР 6.7–8.7</span></td><td>Высокая скорость полёта, не боится кустов</td><td>Часто не даёт осколков по тонкой броне, рикошеты</td><td>Основной до открытия ОБПС</td></tr>
+          <tr data-e="top"><td><strong>APFSDS (ОБПС — «Лом»)</strong></td><td><span class="pill pill-g">Король Топов</span></td><td>Огромная скорость (1500+ м/с), отличная работа под углами, шьёт кусты</td><td>Может прошить лёгкий картон «навылет» без урона</td><td>Основной (18–22 шт, строго по БК первой очереди!)</td></tr>
+          <tr data-e="top"><td><strong>ATGM (ПТУР / Тандем)</strong></td><td><span class="pill">БР 7.7–12.0</span></td><td>Тандемная БЧ пробивает динамическую защиту (ДЗ)</td><td>Медленный полёт, нужно вести прицелом</td><td>Основной для ПТУРовозок / БМП</td></tr>
+        </tbody>
+      </table></div>
+      <div class="warn"><strong>Критическое правило боекомплекта (БК):</strong> никогда не загружайте полный БК (40–60 снарядов)! Берите ровно столько, чтобы заполнить только <strong>боеукладку первой очереди</strong> (обычно 18–24 снаряда) — корпус станет пустым, и вас перестанут ваншотить взрывом БК с одного попадания.</div>
+    </section>
+    
+
+  <section class="panel" id="sec-mistakes">
+    <h2>⚖️ Главные ошибки новичков vs Подход профи</h2>
+    <p class="lead">Сравнительная матрица частых ошибок, из-за которых теряются время, ресурсы и победы — и чем именно их заменяют опытные игроки.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Типичная ошибка</th><th>Как делают профи</th><th>Реальный эффект</th></tr></thead>
+      <tbody><tr><td class='bad'>❌ Брать 1 танк 6.7 к двум танкам 4.7 (дырявый сетап)</td><td class='good'>✅ Собирать минимум 3 машины в пределах 0.3–0.7 БР + зенитку/штурмовик</td><td>Вся команда сетапа конкурентоспособна в каждом бою</td></tr><tr><td class='bad'>❌ Загружать полный боекомплект 50–70 снарядов</td><td class='good'>✅ Брать 18–24 снаряда (только БК первой очереди)</td><td>Враг не подрывает ваш пустой корпус с первого выстрела</td></tr><tr><td class='bad'>❌ Стрелять кумулятивом (HEAT-FS) сквозь кусты и заборы</td><td class='good'>✅ Сбивать забор пулемётом заранее или переключаться на ОБПС/ББ</td><td>Снаряд долетает до танка, а не взрывается в ветке</td></tr><tr><td class='bad'>❌ Не смотреть на стоимость возрождения в ОВ в начале боя</td><td class='good'>✅ Сразу проверять ОВ: 150 на СТ = вы в топе, 100 = дно списка (+1.0)</td><td>Понимаете стиль игры (танковать или играть от фланга) с 1-й секунды</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="panel" id="sec-faq">
+    <h2>❓ Частые вопросы и тонкости (FAQ)</h2>
+    <p class="lead">Нажмите на любой вопрос, чтобы раскрыть подробный разбор.</p>
+    <details class='acc'><summary>Как по очкам возрождения (ОВ) за 1 секунду понять, в топе ты или в аптире?</summary><div class='acc-body'>Если средний танк (СТ/ОБТ) стоит 150 ОВ — вы в полном топе (враги ниже вас на -1.0 БР). 130 ОВ — полу-топ. 110 ОВ — полу-дно. 100 ОВ — полный аптир (+1.0 БР, враги на 1.0 выше).</div></details><details class='acc'><summary>Сколько фугасов (HE) нужно возить на каждом танке?</summary><div class='acc-body'>Минимум 3–4 штуки! Они мгновенно уничтожают открытые САУ, зенитки и легкобронированные БМП механикой избыточного давления (Overpressure).</div></details><details class='acc'><summary>Почему мой танк пробивают в ромбе?</summary><div class='acc-body'>Если перевернуть корпус слишком сильно (>40°), враг легко пробивает тонкий борт за передним катком. Идеальный угол ромба для Тигра/КВ — около 30–35° (пушка смотрит ровно над углом корпуса).</div></details><details class='acc'><summary>Что такое «Анализ защищённости» и зачем он нужен?</summary><div class='acc-body'>В ангаре откройте броню сложного вражеского танка → «Анализ защищённости» → выберите свой танк и снаряд. За 30 секунд вы увидите точные уязвимые зоны (НЛД, комбашня, щёки маски).</div></details>
+  </section>
+
+  <section class="panel" id="sec-check">
+    <h2>✅ Персональный интерактивный чек-лист прогресса (<span id="chkPct">0%</span>)</h2>
+    <p class="lead">Отмечайте выполненные пункты — прогресс автоматически сохраняется в вашем браузере на ПК и телефоне.</p>
+    <div class="prog-bar"><div class="prog-fill" id="chkFill"></div></div>
+    <div class="chk-list"><label class='chk-item'><input type='checkbox'><span>Проверить все свои основные сетапы в калькуляторе БР (убрать разрывы > 0.7 БР)</span></label><label class='chk-item'><input type='checkbox'><span>Уменьшить боекомплект на всех любимых танках до размера БК первой очереди (18–24 шт)</span></label><label class='chk-item'><input type='checkbox'><span>Положить в каждый танк по 3–4 фугаса (HE) против открытых машин и зениток</span></label><label class='chk-item'><input type='checkbox'><span>Приучиться на 1-й секунде боя смотреть стоимость ОВ (150 = топ, 100 = аптир)</span></label><label class='chk-item'><input type='checkbox'><span>Разобрать в «Анализе защищённости» 3 самых проблемных танка на вашем текущем БР</span></label></div>
+    <div style="margin-top:12px"><button class="btn-sec" onclick="resetChk('wt_armor_2026')">Сбросить отметки</button></div>
+  </section>
+
+  <div class="foot">Персональный расширенный интерактивный веб-гайд • Открывается в любом браузере на ПК и телефоне без скачивания программ</div>
+</div>
+<div id="toast" class="toast">Скопировано!</div>
+<script>
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg||'Скопировано!';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+function copyText(txt){navigator.clipboard.writeText(txt).then(()=>showToast('Скопировано в буфер обмена!')).catch(()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();showToast('Скопировано!');});}
+function copyEl(id){const el=document.getElementById(id);if(el)copyText(el.innerText.trim());}
+function updateChkProgress(){
+  const all=document.querySelectorAll('#sec-check .chk-item input[type=checkbox]');
+  const done=document.querySelectorAll('#sec-check .chk-item input[type=checkbox]:checked').length;
+  const pct=all.length?Math.round(done/all.length*100):0;
+  document.getElementById('chkPct').textContent=pct+'%';
+  document.getElementById('chkFill').style.width=pct+'%';
+}
+function initChecklist(key){
+  const saved=JSON.parse(localStorage.getItem('chk_'+key)||'{}');
+  document.querySelectorAll('#sec-check .chk-item input[type=checkbox]').forEach((cb,i)=>{
+    if(saved[i]){cb.checked=true;cb.closest('.chk-item').classList.add('done');}
+    cb.addEventListener('change',()=>{
+      saved[i]=cb.checked;
+      cb.closest('.chk-item').classList.toggle('done',cb.checked);
+      localStorage.setItem('chk_'+key,JSON.stringify(saved));
+      updateChkProgress();
+    });
+  });
+  updateChkProgress();
+}
+function resetChk(key){
+  localStorage.removeItem('chk_'+key);
+  document.querySelectorAll('#sec-check .chk-item input[type=checkbox]').forEach(cb=>{cb.checked=false;cb.closest('.chk-item').classList.remove('done');});
+  updateChkProgress(); showToast('Чек-лист сброшен');
+}
+initChecklist('wt_armor_2026');
+
+    function calcBR(){
+      const a=+document.getElementById('br1').value||1, b=+document.getElementById('br2').value||1, c=+document.getElementById('br3').value||1;
+      const mode=document.getElementById('brMode').value;
+      const arr=[a,b,c].sort((x,y)=>y-x);
+      let fin=arr[0];
+      if(mode==='ab' && (arr[0]-arr[1])<=0.6 && (arr[0]-arr[2])<=0.6){
+        const avg=(arr[0]+arr[1]+arr[2])/3;
+        fin=Math.max(arr[0]-0.3, Math.round(avg*10)/10);
+      }
+      const down=Math.max(1.0, +(fin-1.0).toFixed(1));
+      const up=+(fin+1.0).toFixed(1);
+      document.getElementById('brRes').textContent=fin.toFixed(1);
+      document.getElementById('brDown').textContent=down.toFixed(1)+' – '+fin.toFixed(1);
+      document.getElementById('brUp').textContent=fin.toFixed(1)+' – '+up.toFixed(1);
+      const spread=arr[0]-arr[2];
+      const wEl=document.getElementById('brWarn');
+      if(spread>1.3){wEl.textContent='⚠️ Разрыв!';wEl.style.color='#f87171';document.getElementById('brTip').textContent='Опасный разрыв БР в сетапе ('+spread.toFixed(1)+')! Ваша младшая техника будет попадать против врагов на '+(up-arr[2]).toFixed(1)+' БР выше — лучше подтянуть все 3 слота в пределах ±0.7 БР.';}
+      else{wEl.textContent='✅ Отличный';wEl.style.color='#22c55e';document.getElementById('brTip').textContent='Сетап сбалансирован! В бою сначала проверяйте стоимость ОВ (очков возрождения) тяжёлого/среднего танка: 150 ОВ на СТ = вы в топе (даунтир), 100 ОВ на СТ = полный аптир (+1.0).';}
+    }
+    document.querySelectorAll('#br1,#br2,#br3,#brMode').forEach(e=>e.addEventListener('input',calcBR)); calcBR();
+
+    function calcAr(){
+      const th=+document.getElementById('arTh').value||100, ang=+document.getElementById('arAng').value;
+      document.getElementById('arAngV').textContent=ang+'°';
+      const eff=Math.round(th/Math.cos(ang*Math.PI/180));
+      document.getElementById('arEff').textContent=eff+' мм';
+      let ric='Низкий (пробьёт)', adv='Цельтесь в стык/наводчика';
+      if(ang>=70){ric='95%+ Авторикошет!';adv='Не стреляйте ББ — бейте в башню или фугасом!';}
+      else if(ang>=60){ric='Высокий (50–70%)';adv='Нужен ОБПС или выстрел в щёку/НЛД';}
+      else if(ang>=45){ric='Средний (20–30%)';adv='Надёжнее стрелять каморником с баллистическим колпачком';}
+      document.getElementById('arRic').textContent=ric;
+      document.getElementById('arAdv').textContent=adv;
+    }
+    document.querySelectorAll('#arTh,#arAng').forEach(e=>e.addEventListener('input',calcAr)); calcAr();
+
+    function fSh(e,btn){document.querySelectorAll('#sec-shells .btn-sec').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('#shTbl tbody tr').forEach(r=>r.style.display=(e==='all'||r.dataset.e.includes(e))?'':'none');}
+    
+</script>
+</body>
+</html>
