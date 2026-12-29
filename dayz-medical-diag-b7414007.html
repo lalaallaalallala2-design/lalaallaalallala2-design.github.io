@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Интерактивный медицинский справочник и Диагност болезней DayZ</title>
+<style>
+:root{--bg:#090d14;--card:#111827;--card2:#172133;--border:rgba(255,255,255,.09);--text:#ecf2fb;--muted:#9aa8c0;--accent:#84cc16;--accent2:#16a34a;--ok:#22c55e;--warn:#f59e0b;--bad:#f87171;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 10% 0%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 40%),radial-gradient(circle at 90% 8%,color-mix(in srgb,var(--accent2) 15%,transparent),transparent 42%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6;padding:0 14px 70px}
+.topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(9,13,20,.85);border-bottom:1px solid var(--border);margin:0 -14px 20px;padding:10px 14px}
+.topbar-in{max-width:1060px;margin:0 auto;display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none}
+.topbar-in::-webkit-scrollbar{display:none}
+.brand{font-weight:800;font-size:13px;color:var(--accent);white-space:nowrap;margin-right:6px;letter-spacing:.4px}
+.nav-pill{text-decoration:none;color:var(--muted);font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.03);white-space:nowrap;transition:all .15s}
+.nav-pill:hover{color:#fff;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.wrap{max-width:1060px;margin:0 auto}
+.hero{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--card)),var(--card2));border:1px solid color-mix(in srgb,var(--accent) 36%,var(--border));border-radius:20px;padding:28px 24px;margin-bottom:20px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:5px 13px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.5px;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);margin-bottom:12px}
+h1{margin:0 0 10px;font-size:clamp(24px,3.8vw,34px);line-height:1.18;letter-spacing:-.02em}
+.sub{margin:0;color:var(--muted);font-size:15.5px;max-width:820px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:18px}
+.kpi{background:rgba(9,13,20,.55);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.kpi-v{font-size:18px;font-weight:800;color:#fff}
+.kpi-l{font-size:12px;color:var(--muted);margin-top:2px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:18px;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.panel h2{margin:0 0 6px;font-size:21px;color:#fff;display:flex;align-items:center;gap:9px}
+.panel .lead{margin:0 0 16px;color:var(--muted);font-size:14px}
+.panel h3{margin:16px 0 8px;font-size:16px;color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.box{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:16px}
+.stat{font-size:27px;font-weight:800;color:var(--accent);line-height:1.15;margin-top:4px}
+.lbl{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.55px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+input,select,textarea{background:#0b111b;color:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:14px;outline:none;width:100%;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+input[type=range]{padding:0;accent-color:var(--accent);box-shadow:none}
+label.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);flex:1;min-width:180px;font-weight:600}
+.btn{cursor:pointer;border:none;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#071018;transition:transform .12s,opacity .15s}
+.btn:hover{opacity:.92;transform:translateY(-1px)}
+.btn-sec{cursor:pointer;border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;background:var(--card2);color:var(--text);transition:all .15s}
+.btn-sec:hover{border-color:var(--accent)}
+.btn-sec.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,var(--card2));color:#fff}
+.codebox{position:relative;background:#080d14;border:1px solid var(--border);border-radius:12px;padding:16px 16px 16px 16px;font-family:Consolas,Monaco,monospace;font-size:13px;color:#d6e6ff;white-space:pre-wrap;word-break:break-word;margin-top:10px;line-height:1.55}
+.copy-btn{position:absolute;top:10px;right:10px;padding:6px 11px;font-size:12px}
+.tbl-wrap{overflow-x:auto;margin-top:10px;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:rgba(9,13,20,.35)}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--accent);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;background:rgba(255,255,255,.03)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.025)}
+td.bad{color:#fca5a5}
+td.good{color:#86efac}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.09);color:#fff;white-space:nowrap}
+.pill-g{background:rgba(34,197,94,.2);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+.pill-y{background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid rgba(245,158,11,.35)}
+.pill-r{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+.tip{background:color-mix(in srgb,var(--accent) 11%,var(--card2));border-left:4px solid var(--accent);padding:13px 16px;border-radius:0 12px 12px 0;font-size:13.8px;margin-top:12px}
+.warn{background:rgba(245,158,11,.1);border-left:4px solid var(--warn);padding:13px 16px;border-radius:0 12px 12px 0;font-size:13.8px;margin-top:12px}
+.acc{background:var(--card2);border:1px solid var(--border);border-radius:12px;margin-bottom:9px;overflow:hidden}
+.acc summary{padding:13px 16px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.acc summary::after{content:'+';color:var(--accent);font-size:18px;font-weight:800}
+.acc[open] summary::after{content:'−'}
+.acc-body{padding:0 16px 14px;color:var(--muted);font-size:14px;border-top:1px solid var(--border);padding-top:12px}
+.prog-bar{height:10px;background:#0b111b;border-radius:999px;overflow:hidden;border:1px solid var(--border);margin:8px 0 14px}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .25s}
+.chk-list{display:flex;flex-direction:column;gap:8px}
+.chk-item{display:flex;align-items:flex-start;gap:11px;padding:11px 14px;border-radius:11px;background:var(--card2);border:1px solid var(--border);cursor:pointer;font-size:14px;transition:opacity .15s}
+.chk-item input{width:auto;margin-top:3px;accent-color:var(--ok);transform:scale(1.15)}
+.chk-item.done{opacity:.58;text-decoration:line-through}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--ok);color:#05130a;font-weight:800;padding:11px 18px;border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:99}
+.toast.show{opacity:1}
+.foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:28px;padding-top:16px;border-top:1px solid var(--border)}
+ul.clean{margin:8px 0;padding-left:20px}
+ul.clean li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<nav class="topbar"><div class="topbar-in"><span class="brand">🌐 DAYZ • MEDICAL SYSTEM</span><a href="#sec-diag" class="nav-pill">Диагност болезней</a><a href="#sec-meds" class="nav-pill">Лекарства и кровь</a><a href="#sec-mistakes" class="nav-pill">Ошибки vs Про</a><a href="#sec-faq" class="nav-pill">FAQ</a><a href="#sec-check" class="nav-pill">Чек-лист</a></div></nav>
+<div class="wrap">
+  <header class="hero">
+    <div class="badge">⚡ DAYZ • MEDICAL SYSTEM • РАСШИРЕННОЕ ИНТЕРАКТИВНОЕ ВЕБ-ПРИЛОЖЕНИЕ 2026</div>
+    <h1>Интерактивный медицинский справочник и Диагност болезней DayZ</h1>
+    <p class="sub">Мгновенная диагностика всех 7 болезней по симптомам, точные схемы лечения, правила приёма таблеток и таблица групп крови</p>
+    <div class="kpis"><div class="kpi"><div class="kpi-v">7 болезней</div><div class="kpi-l">Диагноз по симптомам</div></div><div class="kpi"><div class="kpi-v">7 препаратов</div><div class="kpi-l">Точные дозировки</div></div><div class="kpi"><div class="kpi-v">Группы крови</div><div class="kpi-l">0- / AB+ шпаргалка</div></div><div class="kpi"><div class="kpi-v">Спасает лут</div><div class="kpi-l">Не умрёте от раны</div></div></div>
+  </header>
+
+  
+    <section class="panel" id="sec-diag">
+      <h2>🩺 Интерактивный диагност болезней DayZ по симптомам</h2>
+      <p class="lead">Выберите симптомы вашего персонажа — система мгновенно определит точную болезнь, причину заражения и пошаговую схему лечения!</p>
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn-sec active" onclick="showDis('cold',this)">🤧 Чихание / Кашель</button>
+        <button class="btn-sec" onclick="showDis('cholera',this)">🤮 Рвота после воды</button>
+        <button class="btn-sec" onclick="showDis('salm',this)">🤢 Рвота + Боль в животе</button>
+        <button class="btn-sec" onclick="showDis('wound',this)">🩸 Стоны + Размытие (Рана)</button>
+        <button class="btn-sec" onclick="showDis('gas',this)">☣️ Кашель с кровью (Газ)</button>
+        <button class="btn-sec" onclick="showDis('kuru',this)">😂 Нервный смех (Куру)</button>
+        <button class="btn-sec" onclick="showDis('chem',this)">☠️ Выпил бензин / дезинфектор</button>
+      </div>
+      <div class="box" id="disOut"></div>
+    </section>
+
+    <section class="panel" id="sec-meds">
+      <h2>💊 Полная таблица всех лекарств и групп крови DayZ</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Препарат</th><th>Что лечит</th><th>Как правильно принимать (Критично!)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Тетрациклин (Tetracycline)</strong></td><td>Холера, Простуда/Грипп, Раневая инфекция (2 стадия)</td><td>По 1 таблетке <strong>ТОЛЬКО когда исчезнет иконка таблетки</strong>! Таблетки НЕ стакаются!</td></tr>
+          <tr><td><strong>Мультивитамины (Multivitamin)</strong></td><td>Поднимают иммунитет до 100% на 5 минут (лечит простуду, холеру, сальмонеллу)</td><td>С ними можно безопасно пить сырую воду и есть сырое мясо (пока горит иконка!)</td></tr>
+          <tr><td><strong>Активированный уголь (Charcoal)</strong></td><td>Сальмонеллёз (сырое мясо / грязные руки), химическое отравление</td><td>По 1 таблетке каждые 5 мин до исчезновения значка бактерии</td></tr>
+          <tr><td><strong>Йод / Спирт / Дезинфектор</strong></td><td>Раневая инфекция (1 стадия — первые 20 мин!) + дезинфекция тряпок</td><td>Взять в руки → «Продезинфицировать раны» (лечит мгновенно на 1 стадии!)</td></tr>
+          <tr><td><strong>PO-X Антидот / Чистая кровь</strong></td><td>Отравление токсичным газом (Газовая зона)</td><td>1 укол антидота или переливание пакета своей чистой крови</td></tr>
+          <tr><td><strong>Физраствор (Saline Bag IV)</strong></td><td>Ускоряет реген крови + восстанавливает воду</td><td>Соединить Пакет физраствора + Система для вливания (IV Start Kit)</td></tr>
+          <tr><td><strong>Эпинефрин / Морфин</strong></td><td>Эпинефрин: бесконечная стамина 60с + вывод из нокаута; Морфин: бег со сломанной ногой 60с</td><td>Держите 1 шприц в быстром слоте на PvP!</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tip"><strong>Шпаргалка по переливанию крови:</strong> Универсальный донор — <strong>0-</strong> (подходит ВСЕМ!). Универсальный реципиент — <strong>AB+</strong> (принимает любую кровь!). Всегда храните пакет СВОЕЙ крови (набранной до газовой зоны) — он спасает даже от газового отравления!</div>
+    </section>
+    
+
+  <section class="panel" id="sec-mistakes">
+    <h2>⚖️ Главные ошибки новичков vs Подход профи</h2>
+    <p class="lead">Сравнительная матрица частых ошибок, из-за которых теряются время, ресурсы и победы — и чем именно их заменяют опытные игроки.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Типичная ошибка</th><th>Как делают профи</th><th>Реальный эффект</th></tr></thead>
+      <tbody><tr><td class='bad'>❌ Съедать сразу 4 таблетки тетрациклина подряд</td><td class='good'>✅ Пить строго по 1 таблетке и ждать исчезновения иконки пилюли (~5 мин)</td><td>Эффекты не суммируются — экономите 75% лекарств</td></tr><tr><td class='bad'>❌ Перевязываться обычными тряпками без дезинфекции</td><td class='good'>✅ Дезинфицировать тряпки йодом/спиртом заранее или использовать стерильный бинт</td><td>0% риска поймать смертельную раневую инфекцию</td></tr><tr><td class='bad'>❌ Разделывать курицу/оленя голыми руками и потом есть</td><td class='good'>✅ Скрафтить перчатки из 2 тряпок в первые 5 минут игры (или мыть руки в ручье)</td><td>100% защита от сальмонеллёза навсегда</td></tr><tr><td class='bad'>❌ Пить найденную бутылку/флягу без очистки</td><td class='good'>✅ Вылить воду (смотреть в землю → Вылить) и набрать в колонке или очистить хлоркой</td><td>Забываете про холеру на весь вайп</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="panel" id="sec-faq">
+    <h2>❓ Частые вопросы и тонкости (FAQ)</h2>
+    <p class="lead">Нажмите на любой вопрос, чтобы раскрыть подробный разбор.</p>
+    <details class='acc'><summary>Почему болезнь вернулась через 5 минут после того, как я вылечился?</summary><div class='acc-body'>Вы снова надели заражённую маску/балаклаву или допили воду из той же бутылки/фляги, из которой пили во время болезни. Маски нужно дезинфицировать или менять, а воду выливать!</div></details><details class='acc'><summary>Как работает система 100% иммунитета в DayZ?</summary><div class='acc-body'>Если все 4 показателя (Еда, Вода, Кровь, Здоровье) белые и почти полные (>95%), иммунитет становится >95% — персонаж сам излечивается от простуды и холеры даже БЕЗ таблеток!</div></details><details class='acc'><summary>Что делать, если персонаж сломал ногу?</summary><div class='acc-body'>Скрафтите шину: 2 короткие палки (или 1 длинная) + 4 тряпки (или 1 целый бинт). После наложения шины не бегайте — ходите шагом ~15 минут до срастания.</div></details><details class='acc'><summary>Где найти антидот PO-X от газовых зон?</summary><div class='acc-body'>В статичных и динамических газовых зонах (Рифи, Павлово) и на военных медпалатках возле зон заражения.</div></details>
+  </section>
+
+  <section class="panel" id="sec-check">
+    <h2>✅ Персональный интерактивный чек-лист прогресса (<span id="chkPct">0%</span>)</h2>
+    <p class="lead">Отмечайте выполненные пункты — прогресс автоматически сохраняется в вашем браузере на ПК и телефоне.</p>
+    <div class="prog-bar"><div class="prog-fill" id="chkFill"></div></div>
+    <div class="chk-list"><label class='chk-item'><input type='checkbox'><span>В первые 5 минут на берегу скрафтить обмотки для рук (2 тряпки) против сальмонеллы</span></label><label class='chk-item'><input type='checkbox'><span>Всегда выливать воду из найденных бутылок/фляг и набирать только из колонок или с хлоркой</span></label><label class='chk-item'><input type='checkbox'><span>Носить в аптечке минимум: стерильный бинт, йод/спирт, тетрациклин, мультивитамины и уголь</span></label><label class='chk-item'><input type='checkbox'><span>При наборе полного лута заготовить 1 пакет собственной чистой крови на случай газовой зоны</span></label><label class='chk-item'><input type='checkbox'><span>Никогда не пить 2 таблетки одновременно — всегда ждать исчезновения значка таблетки</span></label></div>
+    <div style="margin-top:12px"><button class="btn-sec" onclick="resetChk('dayz_med_2026')">Сбросить отметки</button></div>
+  </section>
+
+  <div class="foot">Персональный расширенный интерактивный веб-гайд • Открывается в любом браузере на ПК и телефоне без скачивания программ</div>
+</div>
+<div id="toast" class="toast">Скопировано!</div>
+<script>
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg||'Скопировано!';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+function copyText(txt){navigator.clipboard.writeText(txt).then(()=>showToast('Скопировано в буфер обмена!')).catch(()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();showToast('Скопировано!');});}
+function copyEl(id){const el=document.getElementById(id);if(el)copyText(el.innerText.trim());}
+function updateChkProgress(){
+  const all=document.querySelectorAll('#sec-check .chk-item input[type=checkbox]');
+  const done=document.querySelectorAll('#sec-check .chk-item input[type=checkbox]:checked').length;
+  const pct=all.length?Math.round(done/all.length*100):0;
+  document.getElementById('chkPct').textContent=pct+'%';
+  document.getElementById('chkFill').style.width=pct+'%';
+}
+function initChecklist(key){
+  const saved=JSON.parse(localStorage.getItem('chk_'+key)||'{}');
+  document.querySelectorAll('#sec-check .chk-item input[type=checkbox]').forEach((cb,i)=>{
+    if(saved[i]){cb.checked=true;cb.closest('.chk-item').classList.add('done');}
+    cb.addEventListener('change',()=>{
+      saved[i]=cb.checked;
+      cb.closest('.chk-item').classList.toggle('done',cb.checked);
+      localStorage.setItem('chk_'+key,JSON.stringify(saved));
+      updateChkProgress();
+    });
+  });
+  updateChkProgress();
+}
+function resetChk(key){
+  localStorage.removeItem('chk_'+key);
+  document.querySelectorAll('#sec-check .chk-item input[type=checkbox]').forEach(cb=>{cb.checked=false;cb.closest('.chk-item').classList.remove('done');});
+  updateChkProgress(); showToast('Чек-лист сброшен');
+}
+initChecklist('dayz_med_2026');
+
+    const DIS={
+      cold:'<h3>🤧 Простуда / Грипп (Common Cold / Influenza)</h3><p><strong>Причина:</strong> долгое нахождение в синей температуре, мокрая одежда, контакт с больным игроком.</p><p><strong>Лечение:</strong> 1) Разведите костёр, высушите одежду, наберите белые иконки еды/воды; 2) Принимайте <strong>Мультивитамины</strong> или <strong>Тетрациклин</strong> по 1 шт до исчезновения бактерии; 3) <strong>ВЫКИНЬТЕ или продезинфицируйте маску/балаклаву</strong> и недопитую флягу — иначе заразитесь заново!</p>',
+      cholera:'<h3>🤮 Холера (Cholera)</h3><p><strong>Причина:</strong> пили воду из рек/прудов/найденных бутылок без кипячения или хлорных таблеток.</p><p><strong>Лечение:</strong> ешьте и пейте строго <strong>по 2–3 глотка (маленькими порциями!)</strong>, чтобы не вызывать рвоту. Принимайте <strong>Тетрациклин + Мультивитамины</strong> по 1 шт до выздоровления. Вылейте воду из заражённой бутылки!</p>',
+      salm:'<h3>🤢 Сальмонеллёз (Salmonella)</h3><p><strong>Причина:</strong> ели сырое/испорченное мясо или ели окровавленными руками без перчаток (после разделки животного).</p><p><strong>Лечение:</strong> <strong>Активированный уголь (Charcoal)</strong> + <strong>Мультивитамины</strong> по 1 таблетке. Ешьте по 2 укуса с паузой 20 сек. Всегда носите перчатки (даже из 2 тряпок)!</p>',
+      wound:'<h3>🩸 Раневая инфекция (Wound Infection — СМЕРТЕЛЬНО!)</h3><p><strong>Причина:</strong> перевязали кровотечение грязными (недезинфицированными) тряпками или бинтом.</p><p><strong>Лечение Стадия 1 (первые 20 мин):</strong> возьмите в руки <strong>Йод / Спиртовую настойку / Дезинфектор</strong> → очистить раны (лечится за 5 секунд!).<br><strong>Лечение Стадия 2 (появилась лихорадка и падает ХП):</strong> йод уже НЕ поможет — нужно подряд <strong>4 таблетки Тетрациклина</strong> (строго по 1 каждые 5 мин, пока не исчезнет иконка бактерии!).</p>',
+      gas:'<h3>☣️ Газовое отравление (PO-X Poisoning)</h3><p><strong>Причина:</strong> находились в зелёном токсичном облаке без полного костюма химзащиты (NBC) и противогаза с фильтром.</p><p><strong>Лечение:</strong> немедленно выбежать из облака → вколоть <strong>PO-X Антидот</strong> ИЛИ перелить <strong>чистый пакет крови</strong> (совместимой группы или своей заранее набранной). Тетрациклин НЕ помогает!</p>',
+      kuru:'<h3>😂 Болезнь Куру (Прионная болезнь каннибала)</h3><p><strong>Причина:</strong> съели человеческое мясо или жир.</p><p><strong>Лечение:</strong> <strong>НЕИЗЛЕЧИМА!</strong> Проходит только после смерти персонажа (респавна). Никогда не ешьте «неизвестный жир» из рук чужих игроков!</p>',
+      chem:'<h3>☠️ Химическое отравление</h3><p><strong>Причина:</strong> выпили бензин, алкогольную настойку или съели сгоревшую еду.</p><p><strong>Лечение:</strong> <strong>Активированный уголь</strong> (1–2 таблетки) + маленькие глотки чистой воды.</p>'
+    };
+    function showDis(k,btn){document.querySelectorAll('#sec-diag .btn-sec').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');document.getElementById('disOut').innerHTML=DIS[k];}
+    showDis('cold');
+    
+</script>
+</body>
+</html>
