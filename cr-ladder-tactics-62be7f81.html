@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Полный гайд Пуша кубков и Пути Легенд (Позиционка и Тайминги) Clash Royale</title>
+<style>
+:root{--bg:#090d14;--card:#111827;--card2:#172133;--border:rgba(255,255,255,.09);--text:#ecf2fb;--muted:#9aa8c0;--accent:#3b82f6;--accent2:#facc15;--ok:#22c55e;--warn:#f59e0b;--bad:#f87171;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 10% 0%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 40%),radial-gradient(circle at 90% 8%,color-mix(in srgb,var(--accent2) 15%,transparent),transparent 42%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6;padding:0 14px 70px}
+.topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(9,13,20,.85);border-bottom:1px solid var(--border);margin:0 -14px 20px;padding:10px 14px}
+.topbar-in{max-width:1060px;margin:0 auto;display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none}
+.topbar-in::-webkit-scrollbar{display:none}
+.brand{font-weight:800;font-size:13px;color:var(--accent);white-space:nowrap;margin-right:6px;letter-spacing:.4px}
+.nav-pill{text-decoration:none;color:var(--muted);font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.03);white-space:nowrap;transition:all .15s}
+.nav-pill:hover{color:#fff;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.wrap{max-width:1060px;margin:0 auto}
+.hero{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--card)),var(--card2));border:1px solid color-mix(in srgb,var(--accent) 36%,var(--border));border-radius:20px;padding:28px 24px;margin-bottom:20px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:5px 13px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.5px;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);margin-bottom:12px}
+h1{margin:0 0 10px;font-size:clamp(24px,3.8vw,34px);line-height:1.18;letter-spacing:-.02em}
+.sub{margin:0;color:var(--muted);font-size:15.5px;max-width:820px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:18px}
+.kpi{background:rgba(9,13,20,.55);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.kpi-v{font-size:18px;font-weight:800;color:#fff}
+.kpi-l{font-size:12px;color:var(--muted);margin-top:2px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:18px;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.panel h2{margin:0 0 6px;font-size:21px;color:#fff;display:flex;align-items:center;gap:9px}
+.panel .lead{margin:0 0 16px;color:var(--muted);font-size:14px}
+.panel h3{margin:16px 0 8px;font-size:16px;color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.box{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:16px}
+.stat{font-size:27px;font-weight:800;color:var(--accent);line-height:1.15;margin-top:4px}
+.lbl{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.55px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+input,select,textarea{background:#0b111b;color:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:14px;outline:none;width:100%;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+input[type=range]{padding:0;accent-color:var(--accent);box-shadow:none}
+label.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);flex:1;min-width:180px;font-weight:600}
+.btn{cursor:pointer;border:none;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#071018;transition:transform .12s,opacity .15s}
+.btn:hover{opacity:.92;transform:translateY(-1px)}
+.btn-sec{cursor:pointer;border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;background:var(--card2);color:var(--text);transition:all .15s}
+.btn-sec:hover{border-color:var(--accent)}
+.btn-sec.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,var(--card2));color:#fff}
+.codebox{position:relative;background:#080d14;border:1px solid var(--border);border-radius:12px;padding:16px 16px 16px 16px;font-family:Consolas,Monaco,monospace;font-size:13px;color:#d6e6ff;white-space:pre-wrap;word-break:break-word;margin-top:10px;line-height:1.55}
+.copy-btn{position:absolute;top:10px;right:10px;padding:6px 11px;font-size:12px}
+.tbl-wrap{overflow-x:auto;margin-top:10px;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:rgba(9,13,20,.35)}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--accent);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;background:rgba(255,255,255,.03)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.025)}
+td.bad{color:#fca5a5}
+td.good{color:#86efac}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.09);color:#fff;white-space:nowrap}
+.pill-g{background:rgba(34,197,94,.2);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+.pill-y{background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid rgba(245,158,11,.35)}
+.pill-r{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+.tip{background:color-mix(in srgb,var(--accent) 11%,var(--card2));border-left:4px solid var(--accent);padding:13px 16px;border-radius:0 12px 12px 0;font-size:13.8px;margin-top:12px}
+.warn{background:rgba(245,158,11,.1);border-left:4px solid var(--warn);padding:13px 16px;border-radius:0 12px 12px 0;font-size:13.8px;margin-top:12px}
+.acc{background:var(--card2);border:1px solid var(--border);border-radius:12px;margin-bottom:9px;overflow:hidden}
+.acc summary{padding:13px 16px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.acc summary::after{content:'+';color:var(--accent);font-size:18px;font-weight:800}
+.acc[open] summary::after{content:'−'}
+.acc-body{padding:0 16px 14px;color:var(--muted);font-size:14px;border-top:1px solid var(--border);padding-top:12px}
+.prog-bar{height:10px;background:#0b111b;border-radius:999px;overflow:hidden;border:1px solid var(--border);margin:8px 0 14px}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .25s}
+.chk-list{display:flex;flex-direction:column;gap:8px}
+.chk-item{display:flex;align-items:flex-start;gap:11px;padding:11px 14px;border-radius:11px;background:var(--card2);border:1px solid var(--border);cursor:pointer;font-size:14px;transition:opacity .15s}
+.chk-item input{width:auto;margin-top:3px;accent-color:var(--ok);transform:scale(1.15)}
+.chk-item.done{opacity:.58;text-decoration:line-through}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--ok);color:#05130a;font-weight:800;padding:11px 18px;border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:99}
+.toast.show{opacity:1}
+.foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:28px;padding-top:16px;border-top:1px solid var(--border)}
+ul.clean{margin:8px 0;padding-left:20px}
+ul.clean li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<nav class="topbar"><div class="topbar-in"><span class="brand">🌐 CLASH ROYALE • PRO TACTICS</span><a href="#sec-pos" class="nav-pill">Позиционка и Король</a><a href="#sec-phases" class="nav-pill">План по фазам</a><a href="#sec-mistakes" class="nav-pill">Ошибки vs Про</a><a href="#sec-faq" class="nav-pill">FAQ</a><a href="#sec-check" class="nav-pill">Чек-лист</a></div></nav>
+<div class="wrap">
+  <header class="hero">
+    <div class="badge">⚡ CLASH ROYALE • PRO TACTICS • РАСШИРЕННОЕ ИНТЕРАКТИВНОЕ ВЕБ-ПРИЛОЖЕНИЕ 2026</div>
+    <h1>Полный гайд Пуша кубков и Пути Легенд (Позиционка и Тайминги) Clash Royale</h1>
+    <p class="sub">Интерактивный справочник точных клеток зданий (4-3 анти-Кабан, анти-Молния), 5 лёгких активаций Короля и план матча по фазам x1/x2/x3</p>
+    <div class="kpis"><div class="kpi"><div class="kpi-v">Клетки 4-3</div><div class="kpi-l">Обе башни бьют</div></div><div class="kpi"><div class="kpi-v">5 активаций</div><div class="kpi-l">Башня Короля</div></div><div class="kpi"><div class="kpi-v">3 фазы боя</div><div class="kpi-l">x1 / x2 / x3</div></div><div class="kpi"><div class="kpi-v">Анти-Молния</div><div class="kpi-l">Никаких потерь</div></div></div>
+  </header>
+
+  
+    <section class="panel" id="sec-pos">
+      <h2>📐 Интерактивный справочник идеальной позиционки зданий и активаций Короля</h2>
+      <p class="lead">1 клетка ошибки в расстановке здания решает исход игры. Переключайте ситуации — запомните точные клетки профи!</p>
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn-sec active" onclick="showPos('hog',this)">🐗 Против Кабана / Тарана</button>
+        <button class="btn-sec" onclick="showPos('air',this)">🎈 Против Шара / Лавы</button>
+        <button class="btn-sec" onclick="showPos('xbow',this)">🏹 Против Арбалета / Мортиры</button>
+        <button class="btn-sec" onclick="showPos('king',this)">👑 Топ-5 активаций башни Короля</button>
+      </div>
+      <div class="box" id="posOut"></div>
+    </section>
+
+    <section class="panel" id="sec-phases">
+      <h2>⏱️ Пошаговый план матча по фазам (x1 / x2 / x3 эликсир и Овертайм)</h2>
+      <div class="grid3">
+        <div class="box"><h3>Фаза 1: 3:00 → 2:00 (1x эликсир)</h3><p class="sub"><strong>Разведка!</strong> Ваша цель — узнать ВСЕ 8 карт соперника и его Эволюции, не потеряв башню. Не раскрывайте свою главную неожиданную карту (Кладбище/Шар/Молнию) без нужды в первую минуту!</p></div>
+        <div class="box"><h3>Фаза 2: 2:00 → 1:00 (2x эликсир)</h3><p class="sub"><strong>Основная игра!</strong> Темп удваивается. Здесь вы начинаете полноценно крутить цикл, давить по 2 линиям против тяжёлых колод и наказывать за ошибки.</p></div>
+        <div class="box"><h3>Фаза 3: Овертайм и x3 эликсир</h3><p class="sub"><strong>Счётчик урона заклинаний (Spell Cycle)!</strong> Зажмите иконку своего заклинания на руке — увидите точный урон по башне. Если у башни врага осталось &lt;600 ХП — не рискуйте, переходите в глухую оборону и добивайте заклинаниями!</p></div>
+      </div>
+    </section>
+    
+
+  <section class="panel" id="sec-mistakes">
+    <h2>⚖️ Главные ошибки новичков vs Подход профи</h2>
+    <p class="lead">Сравнительная матрица частых ошибок, из-за которых теряются время, ресурсы и победы — и чем именно их заменяют опытные игроки.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Типичная ошибка</th><th>Как делают профи</th><th>Реальный эффект</th></tr></thead>
+      <tbody><tr><td class='bad'>❌ Ставить Мушкетёра/Ведьму/Здание вплотную за своей башней Принцессы</td><td class='good'>✅ Разносить стрелков и здания на 3+ клетки от башни (анти-спэлл велью)</td><td>Враг больше не получает бесплатные -300 ХП по башне с каждого Файербола/Яда</td></tr><tr><td class='bad'>❌ Не смотреть точный урон своих заклинаний по башне в концовке</td><td class='good'>✅ Зажать иконку заклинания на руке (показывает точный урон по башням!)</td><td>Выигрываете 100% близких овертаймов точно по расчёту</td></tr><tr><td class='bad'>❌ Игнорировать вражескую Огненную лучницу вместо бесплатной активации Короля</td><td class='good'>✅ Кидать Скелетов/Духа перед Королём под её выстрел</td><td>Бесплатно включаете третью пушку на весь оставшийся матч!</td></tr><tr><td class='bad'>❌ Раскрывать все 8 карт и тратить всё в 1x против тяжёлой колоды</td><td class='good'>✅ Первые 60 секунд разведывать карты врага и играть от надёжной обороны</td><td>Не получаете неожиданный пуш на 3 короны</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="panel" id="sec-faq">
+    <h2>❓ Частые вопросы и тонкости (FAQ)</h2>
+    <p class="lead">Нажмите на любой вопрос, чтобы раскрыть подробный разбор.</p>
+    <details class='acc'><summary>Что даёт активация башни Короля?</summary><div class='acc-body'>Дополнительная пушка в центре постоянно помогает отстреливать Кабана, Шахтёра, Гоблинскую бочку, Кладбище и Мегарыцаря — ваша защита усиливается почти на 50% до конца матча!</div></details><details class='acc'><summary>Как переключить режим отображения урона заклинаний по башням прямо в бою?</summary><div class='acc-body'>Просто нажмите и удерживайте палец на карте заклинания в своей руке (не перетаскивая на поле) — поверх карты появится точное число урона по королевским башням!</div></details><details class='acc'><summary>Почему нельзя всегда ставить здание в одну и ту же клетку?</summary><div class='acc-body'>Опытный соперник сразу начнёт кидать заранее (предикт) Землетрясение, Файербол или Принцессу. Чередуйте центральную (4-3) и высокую (2-3) расстановку!</div></details><details class='acc'><summary>Что делать в Пути Легенд на «Золотых ступенях»?</summary><div class='acc-body'>Золотая ступень не даёт упасть ниже — идеальный момент, чтобы спокойно протестировать новую связку или размяться без страха слить лигу.</div></details>
+  </section>
+
+  <section class="panel" id="sec-check">
+    <h2>✅ Персональный интерактивный чек-лист прогресса (<span id="chkPct">0%</span>)</h2>
+    <p class="lead">Отмечайте выполненные пункты — прогресс автоматически сохраняется в вашем браузере на ПК и телефоне.</p>
+    <div class="prog-bar"><div class="prog-fill" id="chkFill"></div></div>
+    <div class="chk-list"><label class='chk-item'><input type='checkbox'><span>Отработать расстановку здания 4-3 (обе башни бьют Кабана) и высокую расстановку против Молнии/EQ</span></label><label class='chk-item'><input type='checkbox'><span>Активировать башню Короля против вражеской Огненной лучницы (Firecracker) в ближайшем бою</span></label><label class='chk-item'><input type='checkbox'><span>Приучиться не ставить юнитов вплотную к башне, если у врага есть Файербол/Яд/Ракета</span></label><label class='chk-item'><input type='checkbox'><span>Зажимать иконку заклинания в концовке матча, чтобы точно знать момент добивания башни</span></label><label class='chk-item'><input type='checkbox'><span>Первую минуту матча (x1) играть от разведки всех 8 карт соперника без лишнего риска</span></label></div>
+    <div style="margin-top:12px"><button class="btn-sec" onclick="resetChk('cr_tactics_2026')">Сбросить отметки</button></div>
+  </section>
+
+  <div class="foot">Персональный расширенный интерактивный веб-гайд • Открывается в любом браузере на ПК и телефоне без скачивания программ</div>
+</div>
+<div id="toast" class="toast">Скопировано!</div>
+<script>
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg||'Скопировано!';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+function copyText(txt){navigator.clipboard.writeText(txt).then(()=>showToast('Скопировано в буфер обмена!')).catch(()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();showToast('Скопировано!');});}
+function copyEl(id){const el=document.getElementById(id);if(el)copyText(el.innerText.trim());}
+function updateChkProgress(){
+  const all=document.querySelectorAll('#sec-check .chk-item input[type=checkbox]');
+  const done=document.querySelectorAll('#sec-check .chk-item input[type=checkbox]:checked').length;
+  const pct=all.length?Math.round(done/all.length*100):0;
+  document.getElementById('chkPct').textContent=pct+'%';
+  document.getElementById('chkFill').style.width=pct+'%';
+}
+function initChecklist(key){
+  const saved=JSON.parse(localStorage.getItem('chk_'+key)||'{}');
+  document.querySelectorAll('#sec-check .chk-item input[type=checkbox]').forEach((cb,i)=>{
+    if(saved[i]){cb.checked=true;cb.closest('.chk-item').classList.add('done');}
+    cb.addEventListener('change',()=>{
+      saved[i]=cb.checked;
+      cb.closest('.chk-item').classList.toggle('done',cb.checked);
+      localStorage.setItem('chk_'+key,JSON.stringify(saved));
+      updateChkProgress();
+    });
+  });
+  updateChkProgress();
+}
+function resetChk(key){
+  localStorage.removeItem('chk_'+key);
+  document.querySelectorAll('#sec-check .chk-item input[type=checkbox]').forEach(cb=>{cb.checked=false;cb.closest('.chk-item').classList.remove('done');});
+  updateChkProgress(); showToast('Чек-лист сброшен');
+}
+initChecklist('cr_tactics_2026');
+
+    const POS={
+      hog:'<h3>🐗 Анти-Кабан (4-3 расстановка — «Золотое сечение»)</h3><p>Ставьте Пушку/Теслу на <strong>4 клетки от реки и 3 клетки от атакуемой башни</strong> (чуть в сторону противоположной линии!). Тогда Кабан бежит далеко в центр и получает урон СРАЗУ ОТ ОБЕИХ БАШЕН ПРИНЦЕСС (0 ударов по вашей башне!).</p><p><strong>Против Землетрясения/Молнии:</strong> ставьте здание выше (2–3 клетки от реки) — «высокая расстановка», чтобы враг НЕ зацепил одним заклинанием и здание, и вашу башню!</p>',
+      air:'<h3>🎈 Анти-Шар / Лава</h3><p>Ставьте здание на <strong>4 клетки от реки, 2–3 клетки вглубь</strong> — Шар переагривается даже при крайнем («обходном») броске у края поля! Стрелков (Мушкетёра/Лучниц) ставьте со стороны ПРОТИВОПОЛОЖНОЙ башни, чтобы враг не снёс их одним Файерболом вместе с вашей башней.</p>',
+      xbow:'<h3>🏹 Анти-Арбалет / Мортира</h3><p>Ставьте мини-танка (Рыцаря/Валькирию) на <strong>противоположную линию в центре</strong>, чтобы он танковал выстрелы Арбалета и не умирал от Теслы, а по самому Арбалету+Тесле бейте большим заклинанием (Яд/Файербол/Ракета/Землетрясение)!</p>',
+      king:'<h3>👑 Топ-5 лёгких активаций башни Короля (+50% DPS в защите!)</h3><ul class="clean"><li><strong>Гоблинская бочка / Шахтёр / Кабан:</strong> Торнадо прямо к центру башни Короля!</li><li><strong>Мегарыцарь:</strong> Дух в центр + Скелеты перед Королём (2 эликсира!).</li><li><strong>Огненная лучница (Firecracker):</strong> любая дешёвая карта (Скелеты/Дух) в центре прямо перед Королём — её разлёт искр гарантированно заденет Короля!</li><li><strong>Электродух:</strong> просто НЕ блокируйте его в центре — он сам допрыгнет до башни и по цепочке ударит Короля!</li><li><strong>Бандитка / Рыбак:</strong> подтянуть к Королю через Рыбака или Скелетов.</li></ul>'
+    };
+    function showPos(k,btn){document.querySelectorAll('#sec-pos .btn-sec').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');document.getElementById('posOut').innerHTML=POS[k];}
+    showPos('hog');
+    
+</script>
+</body>
+</html>
